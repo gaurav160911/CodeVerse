@@ -1,0 +1,54 @@
+# Changelog
+
+## 0.5.0 — Architecture Guardian
+
+- Share a validated Rust rules engine between desktop checks and a headless `codeverse-check` CLI.
+- Add forbidden dependency boundaries, forbidden static import specifiers, all/new cycle-group policy, distinct internal fanout limits, type-only policy and advisory/error severities.
+- Report incomplete coverage for scan warnings, unresolved imports or missing baselines; require explicit acknowledgements for known unsupported asset imports.
+- Inspect findings and exact source evidence in the app, retain reviewed baseline context for repeated checks, show configuration fingerprints, and export bounded JSON/Markdown reports.
+- Enforce CodeVerse's own rules through a checked-in GitHub Actions architecture job. Local self-check passes with explicit CSS/JSON acknowledgements.
+- Generate browser Guardian examples using the actual Rust checker and add engine, CLI, interface and real-browser regression checks, including TSX grammar compatibility.
+
+No remote CI execution, hosted PR integration, automatic fixes, semantic compiler enforcement or executable configuration is claimed. Reports describe bounded static snapshots. Every successful scan invalidates older source sessions; context errors request a fresh review rather than reading unrelated files.
+
+## 0.4.0 — Change Intelligence
+
+- Review a resolved local Git commit before comparing it with staged, unstaged and readable untracked files. Pin the full commit ID and reject changed HEAD/repository context.
+- Compare content, dependencies, resolution/type-policy changes and strongly connected cycle groups. Show added/removed dependencies and introduced/removed groups.
+- Trace deleted-file importers using retained baseline source, including importers that were themselves modified. Open exact source evidence from either snapshot.
+- Export bounded JSON/Markdown architecture review reports without absolute roots or raw source contents.
+- Add a headless `codeverse-review` inspect/compare workflow and a read-only browser fixture generated from real Git objects and the Rust analyzer.
+- Bound Git object reads, output, entry counts and command duration. Disable external diff/text conversion and filesystem-monitor commands; never checkout, fetch or change the index.
+- Compare CRLF-normalized hashes for content differences while keeping raw hashes for preview freshness. Load the review workbench on demand.
+
+The verified starting tree was v0.3.0; no v0.3.1 checkpoint was present. This update preserves its implementation. Renames are deletion/addition; graph removals can also reflect scan exclusions. Raw Git objects bypass checkout filters. No hosted pull-request integration, automatic test execution or semantic breakage prediction is claimed.
+
+## 0.3.0 — Impact Radar
+
+- Analyze a multi-file change set using deterministic reverse import traversal, with separate explicit type-only policy and preference for known value-import routes.
+- Explain affected files with an interactive evidence path, import statement locations, direct/transitive filters, cycle indicators, and filename-based test candidates.
+- Retain representative import locations, total occurrences, explicit import-kind classification, content hashes and a portable graph fingerprint.
+- Detect source changes when loading a preview and offer a rescan before relying on snapshot line numbers.
+- Export bounded Markdown/JSON reports through native save dialogs or local browser downloads, omitting absolute roots and source contents.
+- Add parser, snapshot, preview, traversal, report, component, and real-browser regression checks.
+
+Static reachability is potential impact. Value-import syntax is not proof of execution; test-path candidates are not an executable test plan. Git baseline comparison and semantic change analysis remain future work.
+
+## 0.2.0 — Architecture Intelligence Update
+
+- Resolve `compilerOptions.paths` and `baseUrl` in nearest `tsconfig.json`/`jsconfig.json`, including bounded local `extends`, exact/wildcard keys, target fallbacks, and inheritance diagnostics.
+- Detect circular dependency groups with iterative strongly connected component analysis; highlight cyclic files and edges and provide a cycles-only view.
+- Watch local files through the native OS watcher, debounce changes, queue a refresh during an active scan, and preserve selection/search during automatic refresh.
+- Report scan phases and file progress, support cooperative cancellation, and retain the previous successful graph on cancellation or failure.
+- Group the architecture by source directory, aggregate dependency counts, and drill down into a directory's file graph.
+- Extract function, class, method, and function-valued variable declarations and show direct named call, construction, and inheritance candidates. These relationships are explicitly syntactic estimates.
+- Trace direct and transitive reverse file dependencies for potential impact analysis.
+- Highlight JS, JSX, TS, and TSX previews as React text tokens, with a plain-text fallback for large files.
+- Export the visible architecture as a self-contained SVG using the current node positions, with a native save dialog on desktop and download in browser mode.
+- Refresh the UI with architecture overview cards, graph-mode tabs, clearer nodes, cycle indicators, and analysis controls.
+
+Known boundaries and test instructions are in README.md and DESIGN.md. No installer, Git history, semantic compiler binding, or complete TypeScript module-resolution implementation is claimed.
+
+## 0.1.0 — Initial local-first explorer
+
+Native folder selection, bounded JS/TS static import analysis, file-level dependency graph, search/focus, read-only preview, sample project, CLI, tests, and documentation.

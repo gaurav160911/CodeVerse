@@ -1,0 +1,13 @@
+node_modules/
+dist/
+target/
+coverage/
+playwright-report/
+test-results/
+tests/artifacts/
+*.tsbuildinfo
+src-tauri/gen/
+*.log
+.DS_Store
+.idea/
+.vscode/

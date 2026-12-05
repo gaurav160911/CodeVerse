@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "allowUnresolved": ["**/*.css", "**/*.json"],
+  "rules": [
+    {
+      "id": "pure-analysis-boundary",
+      "kind": "forbid-dependency",
+      "description": "Analysis utilities must stay independent of React components.",
+      "from": ["src/{graph,changes,impact,architecture,intelligence,guardian}.ts"],
+      "to": ["src/components/**"]
+    },
+    {
+      "id": "no-node-in-renderer",
+      "kind": "forbid-specifiers",
+      "description": "Native filesystem/process access belongs behind the desktop boundary.",
+      "from": ["src/**"],
+      "specifiers": ["node:*", "fs", "child_process"]
+    },
+    { "id": "no-import-cycles", "kind": "no-cycles" },
+    {
+      "id": "review-high-fanout",
+      "kind": "max-fanout",
+      "severity": "warning",
+      "from": ["src/**"],
+      "max": 18
+    }
+  ]
+}

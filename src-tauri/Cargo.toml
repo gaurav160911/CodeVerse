@@ -1,0 +1,23 @@
+[package]
+name = "codeverse"
+version = "0.5.0"
+edition = "2021"
+license = "MIT"
+description = "Local-first desktop codebase explorer"
+
+[lib]
+name = "codeverse_app"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+rfd = "0.15"
+codeverse-core = { path = "../crates/codeverse-core" }
+notify = "8"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,18 @@
+[package]
+name = "codeverse-core"
+version = "0.5.0"
+edition = "2021"
+license = "MIT"
+description = "Read-only, bounded JavaScript and TypeScript dependency analysis"
+
+[dependencies]
+ignore = "0.4"
+globset = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tempfile = "3"
+json5 = "0.4"
+tree-sitter = "0.25"
+tree-sitter-javascript = "0.25"
+tree-sitter-typescript = "0.23"

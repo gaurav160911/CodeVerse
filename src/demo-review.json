@@ -1,0 +1,628 @@
+{
+  "review": {
+    "id": "bundled-git-review",
+    "baselineCommit": {
+      "requested": "bundled-baseline",
+      "commit": "ccc97518cbbdc066b0e6232ca33046f39671c00c",
+      "subject": "Baseline before retiring the deprecated module",
+      "head": "ccc97518cbbdc066b0e6232ca33046f39671c00c"
+    },
+    "baseline": {
+      "name": "constellation",
+      "root": "git-baseline:ccc97518cbbdc066b0e6232ca33046f39671c00c",
+      "files": [
+        {
+          "id": "src/app.ts",
+          "language": "ts",
+          "bytes": 322,
+          "contentHash": "805ba26549df766d21568eba77c5e9046d0dffd72ae9fbe5ec00a785329b9b57",
+          "normalizedHash": "805ba26549df766d21568eba77c5e9046d0dffd72ae9fbe5ec00a785329b9b57"
+        },
+        {
+          "id": "src/components/Header.tsx",
+          "language": "tsx",
+          "bytes": 215,
+          "contentHash": "f511509997636d9a251a85a3bce9cc011d16090da1506e29c73617fc668a8e84",
+          "normalizedHash": "f511509997636d9a251a85a3bce9cc011d16090da1506e29c73617fc668a8e84"
+        },
+        {
+          "id": "src/data/seed.ts",
+          "language": "ts",
+          "bytes": 159,
+          "contentHash": "a262781bf23f9ce0a0ed8cb4735edf7d9e360908bdea3fda9ce377905efc307e",
+          "normalizedHash": "a262781bf23f9ce0a0ed8cb4735edf7d9e360908bdea3fda9ce377905efc307e"
+        },
+        {
+          "id": "src/deprecated.ts",
+          "language": "ts",
+          "bytes": 44,
+          "contentHash": "b060a3784b1cdd290e93893a8788ba6d52718bc176560d8d74aded6cf02aa75b",
+          "normalizedHash": "b060a3784b1cdd290e93893a8788ba6d52718bc176560d8d74aded6cf02aa75b"
+        },
+        {
+          "id": "src/lib/format.ts",
+          "language": "ts",
+          "bytes": 99,
+          "contentHash": "994b5a059870925581a11130f259072103f90762a8390ac904588ba35b26b05d",
+          "normalizedHash": "994b5a059870925581a11130f259072103f90762a8390ac904588ba35b26b05d"
+        },
+        {
+          "id": "src/lib/theme.ts",
+          "language": "ts",
+          "bytes": 124,
+          "contentHash": "c998d3ae64faac8c026ad3d4d8d5470a0af22e8ea16853d470c3646a887f5fd8",
+          "normalizedHash": "c998d3ae64faac8c026ad3d4d8d5470a0af22e8ea16853d470c3646a887f5fd8"
+        },
+        {
+          "id": "src/services/projects.ts",
+          "language": "ts",
+          "bytes": 171,
+          "contentHash": "631cbcd272c12f88fddc56e55e200d2dfdd6cbb327d5274329c802c40cd549e4",
+          "normalizedHash": "631cbcd272c12f88fddc56e55e200d2dfdd6cbb327d5274329c802c40cd549e4"
+        },
+        {
+          "id": "src/types.ts",
+          "language": "ts",
+          "bytes": 97,
+          "contentHash": "473fbb6d2f1aaf98d242693f28a162847bd37517dd32a9b2c29615382e1de67c",
+          "normalizedHash": "473fbb6d2f1aaf98d242693f28a162847bd37517dd32a9b2c29615382e1de67c"
+        }
+      ],
+      "dependencies": [
+        {
+          "source": "src/app.ts",
+          "target": "src/components/Header.tsx",
+          "specifier": "./components/Header.js",
+          "kind": "internal",
+          "typeOnly": false,
+          "evidence": [
+            {
+              "line": 2,
+              "column": 1,
+              "endLine": 2,
+              "syntax": "import",
+              "typeOnly": false
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/app.ts",
+          "target": "src/deprecated.ts",
+          "specifier": "./deprecated",
+          "kind": "internal",
+          "typeOnly": false,
+          "evidence": [
+            {
+              "line": 1,
+              "column": 1,
+              "endLine": 1,
+              "syntax": "side-effect",
+              "typeOnly": false
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/app.ts",
+          "target": "src/lib/format.ts",
+          "specifier": "./lib/format",
+          "kind": "internal",
+          "typeOnly": false,
+          "evidence": [
+            {
+              "line": 4,
+              "column": 1,
+              "endLine": 4,
+              "syntax": "import",
+              "typeOnly": false
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/app.ts",
+          "target": "src/services/projects.ts",
+          "specifier": "./services/projects",
+          "kind": "internal",
+          "typeOnly": false,
+          "evidence": [
+            {
+              "line": 3,
+              "column": 1,
+              "endLine": 3,
+              "syntax": "import",
+              "typeOnly": false
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/components/Header.tsx",
+          "target": "src/lib/theme.ts",
+          "specifier": "../lib/theme",
+          "kind": "internal",
+          "typeOnly": false,
+          "evidence": [
+            {
+              "line": 2,
+              "column": 1,
+              "endLine": 2,
+              "syntax": "import",
+              "typeOnly": false
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/components/Header.tsx",
+          "target": "src/types.ts",
+          "specifier": "../types",
+          "kind": "internal",
+          "typeOnly": true,
+          "evidence": [
+            {
+              "line": 1,
+              "column": 1,
+              "endLine": 1,
+              "syntax": "import",
+              "typeOnly": true
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/data/seed.ts",
+          "target": "src/types.ts",
+          "specifier": "../types",
+          "kind": "internal",
+          "typeOnly": true,
+          "evidence": [
+            {
+              "line": 1,
+              "column": 1,
+              "endLine": 1,
+              "syntax": "import",
+              "typeOnly": true
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/lib/theme.ts",
+          "target": "src/types.ts",
+          "specifier": "../types",
+          "kind": "internal",
+          "typeOnly": true,
+          "evidence": [
+            {
+              "line": 1,
+              "column": 1,
+              "endLine": 1,
+              "syntax": "import",
+              "typeOnly": true
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/services/projects.ts",
+          "target": "src/data/seed.ts",
+          "specifier": "../data/seed",
+          "kind": "internal",
+          "typeOnly": false,
+          "evidence": [
+            {
+              "line": 2,
+              "column": 1,
+              "endLine": 2,
+              "syntax": "import",
+              "typeOnly": false
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/services/projects.ts",
+          "target": "src/types.ts",
+          "specifier": "../types",
+          "kind": "internal",
+          "typeOnly": true,
+          "evidence": [
+            {
+              "line": 1,
+              "column": 1,
+              "endLine": 1,
+              "syntax": "import",
+              "typeOnly": true
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        }
+      ],
+      "warnings": [],
+      "cycles": [],
+      "symbols": [
+        {
+          "id": "src/app.ts#176",
+          "file": "src/app.ts",
+          "name": "start",
+          "kind": "function",
+          "line": 6,
+          "endLine": 9,
+          "exportName": "start"
+        },
+        {
+          "id": "src/components/Header.tsx#87",
+          "file": "src/components/Header.tsx",
+          "name": "Header",
+          "kind": "function",
+          "line": 4,
+          "endLine": 6,
+          "exportName": "Header"
+        },
+        {
+          "id": "src/lib/format.ts#7",
+          "file": "src/lib/format.ts",
+          "name": "formatCount",
+          "kind": "function",
+          "line": 1,
+          "endLine": 3,
+          "exportName": "formatCount"
+        },
+        {
+          "id": "src/services/projects.ts#94",
+          "file": "src/services/projects.ts",
+          "name": "loadProjects",
+          "kind": "function",
+          "line": 4,
+          "endLine": 6,
+          "exportName": "loadProjects"
+        }
+      ],
+      "symbolRelations": [
+        {
+          "source": "src/app.ts#176",
+          "target": "src/components/Header.tsx#87",
+          "kind": "calls",
+          "confidence": "syntactic-candidate"
+        },
+        {
+          "source": "src/app.ts#176",
+          "target": "src/lib/format.ts#7",
+          "kind": "calls",
+          "confidence": "syntactic-candidate"
+        },
+        {
+          "source": "src/app.ts#176",
+          "target": "src/services/projects.ts#94",
+          "kind": "calls",
+          "confidence": "syntactic-candidate"
+        }
+      ],
+      "snapshotId": "b9d280cee4269682092f99d8f6ff129b7948bf885741bb95f6156c5332aee676"
+    },
+    "current": {
+      "name": "constellation",
+      "root": "bundled-example",
+      "files": [
+        {
+          "id": "src/app.ts",
+          "language": "ts",
+          "bytes": 299,
+          "contentHash": "c6ea5467c4554ff1570fb467930c456207834c5db340dfa45887c652559501fa",
+          "normalizedHash": "c6ea5467c4554ff1570fb467930c456207834c5db340dfa45887c652559501fa"
+        },
+        {
+          "id": "src/components/Header.tsx",
+          "language": "tsx",
+          "bytes": 215,
+          "contentHash": "f511509997636d9a251a85a3bce9cc011d16090da1506e29c73617fc668a8e84",
+          "normalizedHash": "f511509997636d9a251a85a3bce9cc011d16090da1506e29c73617fc668a8e84"
+        },
+        {
+          "id": "src/data/seed.ts",
+          "language": "ts",
+          "bytes": 159,
+          "contentHash": "a262781bf23f9ce0a0ed8cb4735edf7d9e360908bdea3fda9ce377905efc307e",
+          "normalizedHash": "a262781bf23f9ce0a0ed8cb4735edf7d9e360908bdea3fda9ce377905efc307e"
+        },
+        {
+          "id": "src/lib/format.ts",
+          "language": "ts",
+          "bytes": 99,
+          "contentHash": "994b5a059870925581a11130f259072103f90762a8390ac904588ba35b26b05d",
+          "normalizedHash": "994b5a059870925581a11130f259072103f90762a8390ac904588ba35b26b05d"
+        },
+        {
+          "id": "src/lib/theme.ts",
+          "language": "ts",
+          "bytes": 124,
+          "contentHash": "c998d3ae64faac8c026ad3d4d8d5470a0af22e8ea16853d470c3646a887f5fd8",
+          "normalizedHash": "c998d3ae64faac8c026ad3d4d8d5470a0af22e8ea16853d470c3646a887f5fd8"
+        },
+        {
+          "id": "src/services/projects.ts",
+          "language": "ts",
+          "bytes": 171,
+          "contentHash": "631cbcd272c12f88fddc56e55e200d2dfdd6cbb327d5274329c802c40cd549e4",
+          "normalizedHash": "631cbcd272c12f88fddc56e55e200d2dfdd6cbb327d5274329c802c40cd549e4"
+        },
+        {
+          "id": "src/types.ts",
+          "language": "ts",
+          "bytes": 97,
+          "contentHash": "473fbb6d2f1aaf98d242693f28a162847bd37517dd32a9b2c29615382e1de67c",
+          "normalizedHash": "473fbb6d2f1aaf98d242693f28a162847bd37517dd32a9b2c29615382e1de67c"
+        }
+      ],
+      "dependencies": [
+        {
+          "source": "src/app.ts",
+          "target": "src/components/Header.tsx",
+          "specifier": "./components/Header.js",
+          "kind": "internal",
+          "typeOnly": false,
+          "evidence": [
+            {
+              "line": 1,
+              "column": 1,
+              "endLine": 1,
+              "syntax": "import",
+              "typeOnly": false
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/app.ts",
+          "target": "src/lib/format.ts",
+          "specifier": "./lib/format",
+          "kind": "internal",
+          "typeOnly": false,
+          "evidence": [
+            {
+              "line": 3,
+              "column": 1,
+              "endLine": 3,
+              "syntax": "import",
+              "typeOnly": false
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/app.ts",
+          "target": "src/services/projects.ts",
+          "specifier": "./services/projects",
+          "kind": "internal",
+          "typeOnly": false,
+          "evidence": [
+            {
+              "line": 2,
+              "column": 1,
+              "endLine": 2,
+              "syntax": "import",
+              "typeOnly": false
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/components/Header.tsx",
+          "target": "src/lib/theme.ts",
+          "specifier": "../lib/theme",
+          "kind": "internal",
+          "typeOnly": false,
+          "evidence": [
+            {
+              "line": 2,
+              "column": 1,
+              "endLine": 2,
+              "syntax": "import",
+              "typeOnly": false
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/components/Header.tsx",
+          "target": "src/types.ts",
+          "specifier": "../types",
+          "kind": "internal",
+          "typeOnly": true,
+          "evidence": [
+            {
+              "line": 1,
+              "column": 1,
+              "endLine": 1,
+              "syntax": "import",
+              "typeOnly": true
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/data/seed.ts",
+          "target": "src/types.ts",
+          "specifier": "../types",
+          "kind": "internal",
+          "typeOnly": true,
+          "evidence": [
+            {
+              "line": 1,
+              "column": 1,
+              "endLine": 1,
+              "syntax": "import",
+              "typeOnly": true
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/lib/theme.ts",
+          "target": "src/types.ts",
+          "specifier": "../types",
+          "kind": "internal",
+          "typeOnly": true,
+          "evidence": [
+            {
+              "line": 1,
+              "column": 1,
+              "endLine": 1,
+              "syntax": "import",
+              "typeOnly": true
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/services/projects.ts",
+          "target": "src/data/seed.ts",
+          "specifier": "../data/seed",
+          "kind": "internal",
+          "typeOnly": false,
+          "evidence": [
+            {
+              "line": 2,
+              "column": 1,
+              "endLine": 2,
+              "syntax": "import",
+              "typeOnly": false
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        },
+        {
+          "source": "src/services/projects.ts",
+          "target": "src/types.ts",
+          "specifier": "../types",
+          "kind": "internal",
+          "typeOnly": true,
+          "evidence": [
+            {
+              "line": 1,
+              "column": 1,
+              "endLine": 1,
+              "syntax": "import",
+              "typeOnly": true
+            }
+          ],
+          "occurrences": 1,
+          "evidenceTruncated": false
+        }
+      ],
+      "warnings": [],
+      "cycles": [],
+      "symbols": [
+        {
+          "id": "src/app.ts#153",
+          "file": "src/app.ts",
+          "name": "start",
+          "kind": "function",
+          "line": 5,
+          "endLine": 8,
+          "exportName": "start"
+        },
+        {
+          "id": "src/components/Header.tsx#87",
+          "file": "src/components/Header.tsx",
+          "name": "Header",
+          "kind": "function",
+          "line": 4,
+          "endLine": 6,
+          "exportName": "Header"
+        },
+        {
+          "id": "src/lib/format.ts#7",
+          "file": "src/lib/format.ts",
+          "name": "formatCount",
+          "kind": "function",
+          "line": 1,
+          "endLine": 3,
+          "exportName": "formatCount"
+        },
+        {
+          "id": "src/services/projects.ts#94",
+          "file": "src/services/projects.ts",
+          "name": "loadProjects",
+          "kind": "function",
+          "line": 4,
+          "endLine": 6,
+          "exportName": "loadProjects"
+        }
+      ],
+      "symbolRelations": [
+        {
+          "source": "src/app.ts#153",
+          "target": "src/components/Header.tsx#87",
+          "kind": "calls",
+          "confidence": "syntactic-candidate"
+        },
+        {
+          "source": "src/app.ts#153",
+          "target": "src/lib/format.ts#7",
+          "kind": "calls",
+          "confidence": "syntactic-candidate"
+        },
+        {
+          "source": "src/app.ts#153",
+          "target": "src/services/projects.ts#94",
+          "kind": "calls",
+          "confidence": "syntactic-candidate"
+        }
+      ],
+      "snapshotId": "12087198e153336cd1e8c654e20481fb132a9f64ade9655bda7ed70617f4f34b"
+    },
+    "changes": [
+      {
+        "path": "src/app.ts",
+        "status": "M"
+      },
+      {
+        "path": "src/deprecated.ts",
+        "status": "D"
+      }
+    ],
+    "warnings": []
+  },
+  "sources": {
+    "baseline": {
+      "src/app.ts": "import './deprecated';\nimport { Header } from './components/Header.js';\nimport { loadProjects } from './services/projects';\nimport { formatCount } from './lib/format';\n\nexport async function start() {\n  const projects = await loadProjects();\n  return Header(`Your universe · ${formatCount(projects.length)} projects`);\n}\n",
+      "src/components/Header.tsx": "import type { Theme } from '../types';\nimport { palette } from '../lib/theme';\n\nexport function Header(title: string, theme: Theme = 'night') {\n  return <header style={{ color: palette[theme] }}>{title}</header>;\n}\n",
+      "src/data/seed.ts": "import type { Project } from '../types';\nexport const seedProjects: Project[] = [\n  { id: '01', name: 'CodeVerse' },\n  { id: '02', name: 'Constellation' },\n];\n",
+      "src/deprecated.ts": "export const deprecated = 'Retired module';\n",
+      "src/lib/format.ts": "export function formatCount(value: number) {\n  return new Intl.NumberFormat('en').format(value);\n}\n",
+      "src/lib/theme.ts": "import type { Theme } from '../types';\nexport const palette: Record<Theme, string> = { night: '#b9c6ff', dawn: '#4b55a6' };\n",
+      "src/services/projects.ts": "import type { Project } from '../types';\nimport { seedProjects } from '../data/seed';\n\nexport async function loadProjects(): Promise<Project[]> {\n  return seedProjects;\n}\n",
+      "src/types.ts": "export type Theme = 'night' | 'dawn';\nexport interface Project {\n  id: string;\n  name: string;\n}\n"
+    },
+    "current": {
+      "src/app.ts": "import { Header } from './components/Header.js';\nimport { loadProjects } from './services/projects';\nimport { formatCount } from './lib/format';\n\nexport async function start() {\n  const projects = await loadProjects();\n  return Header(`Your universe · ${formatCount(projects.length)} projects`);\n}\n",
+      "src/components/Header.tsx": "import type { Theme } from '../types';\nimport { palette } from '../lib/theme';\n\nexport function Header(title: string, theme: Theme = 'night') {\n  return <header style={{ color: palette[theme] }}>{title}</header>;\n}\n",
+      "src/data/seed.ts": "import type { Project } from '../types';\nexport const seedProjects: Project[] = [\n  { id: '01', name: 'CodeVerse' },\n  { id: '02', name: 'Constellation' },\n];\n",
+      "src/lib/format.ts": "export function formatCount(value: number) {\n  return new Intl.NumberFormat('en').format(value);\n}\n",
+      "src/lib/theme.ts": "import type { Theme } from '../types';\nexport const palette: Record<Theme, string> = { night: '#b9c6ff', dawn: '#4b55a6' };\n",
+      "src/services/projects.ts": "import type { Project } from '../types';\nimport { seedProjects } from '../data/seed';\n\nexport async function loadProjects(): Promise<Project[]> {\n  return seedProjects;\n}\n",
+      "src/types.ts": "export type Theme = 'night' | 'dawn';\nexport interface Project {\n  id: string;\n  name: string;\n}\n"
+    }
+  }
+}

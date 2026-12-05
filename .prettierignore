@@ -1,0 +1,10 @@
+node_modules
+dist
+target
+src-tauri/gen
+src-tauri/icons
+package-lock.json
+Cargo.lock
+tests/artifacts
+test-results
+playwright-report

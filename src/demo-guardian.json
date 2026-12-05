@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "report": "CodeVerse Architecture Guardian",
+  "repository": "constellation",
+  "status": "failed",
+  "snapshotId": "12087198e153336cd1e8c654e20481fb132a9f64ade9655bda7ed70617f4f34b",
+  "baselineSnapshotId": null,
+  "baselineCommit": null,
+  "configPath": "codeverse.rules.json",
+  "configFingerprint": "08c4938f445ae5c73350ff2c830720e1f0f21f0db0992e3c2fe71e7d1a39ccfc",
+  "rules": [
+    {
+      "id": "app-format-boundary",
+      "kind": "forbid-dependency",
+      "severity": "error",
+      "description": "Demonstration boundary: app should access formatting through its presentation layer.",
+      "from": ["src/app.ts"],
+      "to": ["src/lib/format.ts"]
+    },
+    {
+      "id": "no-cycles",
+      "kind": "no-cycles",
+      "severity": "error"
+    },
+    {
+      "id": "small-app-fanout",
+      "kind": "max-fanout",
+      "severity": "warning",
+      "from": ["src/app.ts"],
+      "max": 2
+    }
+  ],
+  "allowUnresolved": [],
+  "errorCount": 1,
+  "warningCount": 1,
+  "totalFindings": 2,
+  "findingsTruncated": false,
+  "findings": [
+    {
+      "ruleId": "app-format-boundary",
+      "severity": "error",
+      "kind": "forbid-dependency",
+      "message": "src/app.ts imports src/lib/format.ts, which this rule forbids",
+      "file": "src/app.ts",
+      "target": "src/lib/format.ts",
+      "specifier": "./lib/format",
+      "line": 3,
+      "cycleFiles": [],
+      "cycleSize": 0,
+      "relatedFilesTruncated": false
+    },
+    {
+      "ruleId": "small-app-fanout",
+      "severity": "warning",
+      "kind": "max-fanout",
+      "message": "src/app.ts imports 3 distinct internal files; limit is 2",
+      "file": "src/app.ts",
+      "target": null,
+      "specifier": null,
+      "line": null,
+      "cycleFiles": [],
+      "cycleSize": 0,
+      "relatedFilesTruncated": false
+    }
+  ],
+  "coverage": {
+    "files": 7,
+    "internalDependencies": 9,
+    "unresolvedImports": 0,
+    "acknowledgedUnresolved": 0,
+    "scanWarnings": 0,
+    "baselineWarnings": 0,
+    "baselineUnresolved": 0,
+    "unevaluatedRules": []
+  },
+  "limitations": [
+    "Rules inspect bounded static JS/TS imports, not runtime execution or semantic correctness.",
+    "Dependency boundaries use resolved internal targets; specifier rules inspect raw static import strings.",
+    "Known external imports are outside internal-boundary checks. Unresolved exceptions are explicit policy acknowledgements.",
+    "Cycle rules compare SCC member sets; explicit type-only filtering describes syntax, not compiler emit.",
+    "Results belong to source/config snapshots. Rescan after edits; files can change during analysis.",
+    "Reports retain up to 1,000 findings and 40 related cycle files; full counts and truncation remain visible."
+  ]
+}

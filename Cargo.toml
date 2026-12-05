@@ -1,0 +1,4 @@
+[workspace]
+members = ["crates/codeverse-core", "src-tauri"]
+default-members = ["crates/codeverse-core"]
+resolver = "2"
