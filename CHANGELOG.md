@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.1 — Measured Stability
+
+- Add disposable deterministic scan fixtures at 100/500/1,000/2,000 files, two dependency densities and 2,001-file partial-coverage cases. Measure repeated scans, edited rescan, cooperative cancellation, peak working-set samples and real impact traversal.
+- Measure the bounded React Flow graph and selection through a dedicated Chromium harness; retain raw measurements, environment, method and limitations.
+- Deduplicate identical shared-config diagnostics while retaining incomplete coverage; add a public-sample-derived regression.
+- Give stale Guardian evidence the correct recovery action, with a line-highlight regression test.
+- Align the native development URL with Vite's IPv4 binding; add the fixture regression to CI and track the supplied roadmap and release gate.
+
+Native baseline reuse, fresh-source checking, failure/cancellation preservation and both report exports were exercised on Windows. See docs/STABILITY.md for the gate result and deferred measurement limitations. Compiler-backed semantics, unified audit and additional language adapters are not implemented in this candidate.
+
 ## 0.5.0 — Architecture Guardian
 
 - Share a validated Rust rules engine between desktop checks and a headless `codeverse-check` CLI.

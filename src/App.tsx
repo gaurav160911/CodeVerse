@@ -105,7 +105,7 @@ export function App({ client = desktopClient }: { client?: RepositoryClient }) {
             <span className="local-badge">
               <span /> All local. All yours.
             </span>
-            <span className="version">v0.5.0</span>
+            <span className="version">v0.5.1</span>
           </div>
         </header>
         <div className="page-heading">

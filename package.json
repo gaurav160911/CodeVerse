@@ -1,6 +1,6 @@
 {
   "name": "codeverse",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -19,7 +19,9 @@
     "check": "npm run build && npm test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "demo:refresh": "node scripts/refresh-demo.mjs"
+    "demo:refresh": "node scripts/refresh-demo.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "benchmark:render": "playwright test --config playwright.benchmark.config.ts"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.10.1",

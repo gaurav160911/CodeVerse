@@ -1,5 +1,9 @@
 # Local verification
 
+## v0.5.1 — Measured Stability
+
+The current [stability record](docs/STABILITY.md) adds 101 passing functional/fixture tests and a separate Chromium measurement test, actual benchmark data, native Guardian baseline/source/freshness/report observations including native repeated baseline, failure and cancellation checks, with explicit measurement limitations. The v0.5.0 [remote workflow](https://github.com/gaurav160911/CodeVerse/actions/runs/47487970000) was observed successful for commit 8f9e9b0; candidate work has not run remotely. Historical verification below describes its checkpoint, not the latest gate state.
+
 ## v0.5.0 — Architecture Guardian
 
 Verified locally on Windows on 2026-12-05 (Asia/Kolkata).

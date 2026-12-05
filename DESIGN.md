@@ -96,7 +96,7 @@ The workbench combines a searchable change set, paginated affected files, result
 
 `save_report(content, format)` accepts only `md` or `json`, caps the payload at 8 MiB and writes only to a native save-dialog destination. Browser mode uses a local Blob. Reports have schema version 1, fingerprint, policy, relative paths, evidence, coverage and limitations; absolute roots, raw diagnostic messages and source contents are omitted. They retain repository names and module specifiers, which can still be sensitive. Exports are limited to 250 affected files and 40 steps/path with explicit flags. Markdown escapes HTML and structural delimiters. Exports never execute or upload repository data.
 
-The feature is snapshot-based reachability, not change semantics. Dynamic imports/CommonJS, incomplete aliases, unresolved imports, scan budgets and parser recovery can hide additional impact. Git baseline comparison, deleted-file impact, symbol-level change classification and actual test execution are deferred.
+The feature is snapshot-based reachability, not change semantics. Dynamic imports/CommonJS, incomplete aliases, unresolved imports, scan budgets and parser recovery can hide additional impact. Change Intelligence separately implements Git baseline comparison and deleted-file impact. Symbol-level change classification and actual test execution remain deferred.
 
 ## v0.4 Change Intelligence
 
@@ -143,7 +143,13 @@ Residual risks: canonicalization followed by opening a path has a time-of-check/
 
 Rust tests use real files and parser results, including budgets, errors, and preview restrictions. A Unix-only test covers symlink replacement. Vitest checks state behavior and layout; component tests mock graph geometry. Playwright separately checks the real React Flow graph, selection, filtering, focus, keyboard navigation, and zoom. Desktop compilation checks IPC signatures, native resources, and configuration. The native smoke checklist exercises the OS picker.
 
-Exact supported syntax and exclusions are in [README.md](README.md). There is no semantic call-graph guarantee, dead-code claim, Git integration, persistent cache, or installer. Browser sample analysis is generated from the same Rust analyzer and real fixture. Windows is the first native validation target; configured CI does not imply its remote jobs have already run.
+Exact supported syntax and exclusions are in [README.md](README.md). There is no semantic call-graph guarantee, dead-code claim, persistent cache, or installer. Git integration covers reviewed local commits. Browser sample analysis is generated from the same Rust analyzer and real fixture. Windows is the first native validation target; remote verification is recorded for specific commits in VERIFICATION.md.
+
+### Stability instrumentation
+
+The benchmark is an opt-in Rust example and Node runner, outside shipped application commands. It creates temporary deterministic source trees, calls the real scanner, then measures the shipped impact traversal over the resulting graphs. A separate test-only HTML entry mounts the real graph component in Chromium. It does not add a production route or filesystem access in the browser app. Windows memory sampling reads only the benchmark child process's peak working set; results explicitly state that polling can miss a peak. Debug measurements, raw repetitions, environment and limitations are retained in docs/benchmarks.
+
+Exact duplicate diagnostic strings are sorted and deduplicated after scanning; distinct warnings remain and continue to prevent clean Guardian coverage. This addresses repeated unsupported config inheritance diagnostics observed in a public sample. Source freshness wording can specify the correct recovery action for Guardian or Change Intelligence. Native development uses the same IPv4 address that Vite binds, avoiding localhost address-family ambiguity.
 
 ## Change history
 

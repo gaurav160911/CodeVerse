@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-12-05T08:53:22.557Z",
+  "environment": {
+    "os": "Windows_NT",
+    "release": "10.0.26300",
+    "architecture": "x64",
+    "cpu": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics",
+    "logicalCpus": 16,
+    "totalMemoryBytes": 16435761152,
+    "node": "v25.8.1",
+    "rust": "rustc 1.99.0 (b940084d7 2026-09-28)",
+    "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+    "sourceCommit": "8f9e9b056b7dc221e49248728846e0f3b14767ca",
+    "profile": "debug"
+  },
+  "limitations": [
+    "First scan is not an OS cold-cache measurement.",
+    "Warm scans reuse the process and OS cache, with no application cache.",
+    "Memory is a polled Windows process peak working set lower bound, not allocator size or native app memory; null means unavailable.",
+    "Memory polling and other desktop activity can affect timings.",
+    "Impact measurement includes materializing every evidence path, not rendering.",
+    "Render/interaction timings are measured separately in Chromium, not WebView2.",
+    "Cancellation is requested in the first parsing callback; latency excludes discovery.",
+    "Synthetic dependency density is bounded to 1 or 8 outgoing internal imports per file."
+  ],
+  "samples": [
+    {
+      "cancelLatencyMs": 0.12669999999999998,
+      "cancelTotalMs": 6.0624,
+      "fixture": {
+        "count": 100,
+        "generatorVersion": 1,
+        "seed": 0,
+        "width": 1
+      },
+      "rescanMs": 107.09580000000001,
+      "runs": [
+        {
+          "kind": "firstScan",
+          "ms": 59.202999999999996
+        },
+        {
+          "kind": "warmScan",
+          "ms": 55.8159
+        },
+        {
+          "kind": "warmScan",
+          "ms": 53.3779
+        },
+        {
+          "kind": "warmScan",
+          "ms": 69.0848
+        }
+      ],
+      "schemaVersion": 1,
+      "actual": {
+        "files": 100,
+        "dependencies": 102,
+        "cycles": 1,
+        "unresolved": 2,
+        "warnings": []
+      },
+      "impact": {
+        "seeds": ["src/f0000.ts"],
+        "affected": 99,
+        "traversalAndAllPathsMs": [
+          5.236699999997654, 3.7463000000025204, 1.8938000000016473, 2.1834000000017113,
+          1.3654999999998836
+        ]
+      },
+      "peakWorkingSetBytes": null
+    },
+    {
+      "cancelLatencyMs": 0.1358,
+      "cancelTotalMs": 6.2145,
+      "fixture": {
+        "count": 100,
+        "generatorVersion": 1,
+        "seed": 0,
+        "width": 8
+      },
+      "rescanMs": 148.2619,
+      "runs": [
+        {
+          "kind": "firstScan",
+          "ms": 145.01610000000002
+        },
+        {
+          "kind": "warmScan",
+          "ms": 161.09109999999998
+        },
+        {
+          "kind": "warmScan",
+          "ms": 144.1932
+        },
+        {
+          "kind": "warmScan",
+          "ms": 137.2164
+        }
+      ],
+      "schemaVersion": 1,
+      "actual": {
+        "files": 100,
+        "dependencies": 802,
+        "cycles": 1,
+        "unresolved": 2,
+        "warnings": []
+      },
+      "impact": {
+        "seeds": ["src/f0000.ts"],
+        "affected": 99,
+        "traversalAndAllPathsMs": [
+          2.529099999999744, 0.564700000002631, 0.5635000000002037, 1.5891000000010536,
+          0.8448000000025786
+        ]
+      },
+      "peakWorkingSetBytes": 9351168
+    },
+    {
+      "cancelLatencyMs": 0.16090000000000002,
+      "cancelTotalMs": 8.9403,
+      "fixture": {
+        "count": 500,
+        "generatorVersion": 1,
+        "seed": 0,
+        "width": 1
+      },
+      "rescanMs": 255.6251,
+      "runs": [
+        {
+          "kind": "firstScan",
+          "ms": 361.4503
+        },
+        {
+          "kind": "warmScan",
+          "ms": 343.99920000000003
+        },
+        {
+          "kind": "warmScan",
+          "ms": 303.9522
+        },
+        {
+          "kind": "warmScan",
+          "ms": 290.8725
+        }
+      ],
+      "schemaVersion": 1,
+      "actual": {
+        "files": 500,
+        "dependencies": 506,
+        "cycles": 1,
+        "unresolved": 6,
+        "warnings": []
+      },
+      "impact": {
+        "seeds": ["src/f0000.ts"],
+        "affected": 499,
+        "traversalAndAllPathsMs": [
+          21.905399999999645, 19.699400000001333, 20.76749999999811, 18.4916000000012,
+          17.0554000000011
+        ]
+      },
+      "peakWorkingSetBytes": 8962048
+    },
+    {
+      "cancelLatencyMs": 0.1998,
+      "cancelTotalMs": 12.3818,
+      "fixture": {
+        "count": 500,
+        "generatorVersion": 1,
+        "seed": 0,
+        "width": 8
+      },
+      "rescanMs": 534.0715,
+      "runs": [
+        {
+          "kind": "firstScan",
+          "ms": 522.5864
+        },
+        {
+          "kind": "warmScan",
+          "ms": 515.6747
+        },
+        {
+          "kind": "warmScan",
+          "ms": 538.5636999999999
+        },
+        {
+          "kind": "warmScan",
+          "ms": 515.4771999999999
+        }
+      ],
+      "schemaVersion": 1,
+      "actual": {
+        "files": 500,
+        "dependencies": 4006,
+        "cycles": 1,
+        "unresolved": 6,
+        "warnings": []
+      },
+      "impact": {
+        "seeds": ["src/f0000.ts"],
+        "affected": 499,
+        "traversalAndAllPathsMs": [
+          7.615900000000693, 3.9937000000027183, 7.2150000000001455, 5.169499999999971,
+          5.4033999999992375
+        ]
+      },
+      "peakWorkingSetBytes": 14622720
+    },
+    {
+      "cancelLatencyMs": 0.4783,
+      "cancelTotalMs": 16.935599999999997,
+      "fixture": {
+        "count": 1000,
+        "generatorVersion": 1,
+        "seed": 0,
+        "width": 1
+      },
+      "rescanMs": 862.5543,
+      "runs": [
+        {
+          "kind": "firstScan",
+          "ms": 550.2608
+        },
+        {
+          "kind": "warmScan",
+          "ms": 556.4951
+        },
+        {
+          "kind": "warmScan",
+          "ms": 518.0676
+        },
+        {
+          "kind": "warmScan",
+          "ms": 563.6636000000001
+        }
+      ],
+      "schemaVersion": 1,
+      "actual": {
+        "files": 1000,
+        "dependencies": 1011,
+        "cycles": 1,
+        "unresolved": 11,
+        "warnings": []
+      },
+      "impact": {
+        "seeds": ["src/f0000.ts"],
+        "affected": 999,
+        "traversalAndAllPathsMs": [
+          81.09510000000228, 73.94149999999718, 75.54160000000047, 86.27230000000054,
+          93.59820000000036
+        ]
+      },
+      "peakWorkingSetBytes": 12623872
+    },
+    {
+      "cancelLatencyMs": 0.2825,
+      "cancelTotalMs": 18.9979,
+      "fixture": {
+        "count": 1000,
+        "generatorVersion": 1,
+        "seed": 0,
+        "width": 8
+      },
+      "rescanMs": 1948.0656000000001,
+      "runs": [
+        {
+          "kind": "firstScan",
+          "ms": 1429.9777
+        },
+        {
+          "kind": "warmScan",
+          "ms": 1689.0632
+        },
+        {
+          "kind": "warmScan",
+          "ms": 1972.874
+        },
+        {
+          "kind": "warmScan",
+          "ms": 1974.4473999999998
+        }
+      ],
+      "schemaVersion": 1,
+      "actual": {
+        "files": 1000,
+        "dependencies": 8011,
+        "cycles": 1,
+        "unresolved": 11,
+        "warnings": []
+      },
+      "impact": {
+        "seeds": ["src/f0000.ts"],
+        "affected": 999,
+        "traversalAndAllPathsMs": [
+          18.23399999999674, 20.547700000002806, 14.121099999996659, 10.558299999996962,
+          17.85960000000341
+        ]
+      },
+      "peakWorkingSetBytes": 31305728
+    },
+    {
+      "cancelLatencyMs": 0.6195,
+      "cancelTotalMs": 34.549499999999995,
+      "fixture": {
+        "count": 2000,
+        "generatorVersion": 1,
+        "seed": 0,
+        "width": 1
+      },
+      "rescanMs": 1809.7602,
+      "runs": [
+        {
+          "kind": "firstScan",
+          "ms": 1058.8264000000001
+        },
+        {
+          "kind": "warmScan",
+          "ms": 1497.3983
+        },
+        {
+          "kind": "warmScan",
+          "ms": 1192.9895999999999
+        },
+        {
+          "kind": "warmScan",
+          "ms": 1167.6139
+        }
+      ],
+      "schemaVersion": 1,
+      "actual": {
+        "files": 2000,
+        "dependencies": 2021,
+        "cycles": 1,
+        "unresolved": 21,
+        "warnings": []
+      },
+      "impact": {
+        "seeds": ["src/f0000.ts"],
+        "affected": 1999,
+        "traversalAndAllPathsMs": [
+          396.08179999999993, 431.8234999999986, 452.42199999999866, 422.20010000000184,
+          396.16949999999633
+        ]
+      },
+      "peakWorkingSetBytes": 16838656
+    },
+    {
+      "cancelLatencyMs": 0.7379,
+      "cancelTotalMs": 33.346199999999996,
+      "fixture": {
+        "count": 2000,
+        "generatorVersion": 1,
+        "seed": 0,
+        "width": 8
+      },
+      "rescanMs": 3970.4315,
+      "runs": [
+        {
+          "kind": "firstScan",
+          "ms": 3912.4352999999996
+        },
+        {
+          "kind": "warmScan",
+          "ms": 4024.1311
+        },
+        {
+          "kind": "warmScan",
+          "ms": 3979.6865000000003
+        },
+        {
+          "kind": "warmScan",
+          "ms": 4016.11
+        }
+      ],
+      "schemaVersion": 1,
+      "actual": {
+        "files": 2000,
+        "dependencies": 16021,
+        "cycles": 1,
+        "unresolved": 21,
+        "warnings": []
+      },
+      "impact": {
+        "seeds": ["src/f0000.ts"],
+        "affected": 1999,
+        "traversalAndAllPathsMs": [
+          59.60129999999481, 48.733500000002095, 51.350399999995716, 52.09329999999318,
+          54.9380000000092
+        ]
+      },
+      "peakWorkingSetBytes": 54886400
+    },
+    {
+      "cancelLatencyMs": 0.6566000000000001,
+      "cancelTotalMs": 23.7336,
+      "fixture": {
+        "count": 2001,
+        "generatorVersion": 1,
+        "seed": 0,
+        "width": 1
+      },
+      "rescanMs": 1929.4940000000001,
+      "runs": [
+        {
+          "kind": "firstScan",
+          "ms": 1140.202
+        },
+        {
+          "kind": "warmScan",
+          "ms": 1826.1905000000002
+        },
+        {
+          "kind": "warmScan",
+          "ms": 2122.3761
+        },
+        {
+          "kind": "warmScan",
+          "ms": 1937.8858
+        }
+      ],
+      "schemaVersion": 1,
+      "actual": {
+        "files": 2000,
+        "dependencies": 2021,
+        "cycles": 0,
+        "unresolved": 22,
+        "warnings": ["File limit reached (2,000); scan is partial."]
+      },
+      "impact": {
+        "seeds": ["src/f0000.ts"],
+        "affected": 0,
+        "traversalAndAllPathsMs": [
+          2.051900000005844, 1.0130999999964843, 0.8809000000037486, 1.4636000000027707,
+          0.8823000000120373
+        ]
+      },
+      "peakWorkingSetBytes": 16760832
+    },
+    {
+      "cancelLatencyMs": 0.5810000000000001,
+      "cancelTotalMs": 26.712,
+      "fixture": {
+        "count": 2001,
+        "generatorVersion": 1,
+        "seed": 0,
+        "width": 8
+      },
+      "rescanMs": 4784.8079,
+      "runs": [
+        {
+          "kind": "firstScan",
+          "ms": 3361.3778
+        },
+        {
+          "kind": "warmScan",
+          "ms": 4075.3357
+        },
+        {
+          "kind": "warmScan",
+          "ms": 4354.794400000001
+        },
+        {
+          "kind": "warmScan",
+          "ms": 4950.3049
+        }
+      ],
+      "schemaVersion": 1,
+      "actual": {
+        "files": 2000,
+        "dependencies": 16021,
+        "cycles": 1,
+        "unresolved": 29,
+        "warnings": ["File limit reached (2,000); scan is partial."]
+      },
+      "impact": {
+        "seeds": ["src/f0000.ts"],
+        "affected": 1999,
+        "traversalAndAllPathsMs": [
+          80.363400000002, 60.1990000000078, 73.0570000000007, 60.60000000000582, 58.73790000000736
+        ]
+      },
+      "peakWorkingSetBytes": 54792192
+    }
+  ]
+}

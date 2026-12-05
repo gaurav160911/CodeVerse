@@ -524,7 +524,7 @@ dependencies = [
 
 [[package]]
 name = "codeverse"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "codeverse-core",
  "notify",
@@ -537,7 +537,7 @@ dependencies = [
 
 [[package]]
 name = "codeverse-core"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "globset",
  "ignore",

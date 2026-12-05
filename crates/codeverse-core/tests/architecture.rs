@@ -12,6 +12,30 @@ fn write(root: &Path, path: &str, text: &str) {
 }
 
 #[test]
+fn shared_unsupported_package_config_is_reported_once_without_hiding_coverage() {
+    let dir = TempDir::new().unwrap();
+    write(
+        dir.path(),
+        "tsconfig.json",
+        r#"{"extends":"unavailable-package"}"#,
+    );
+    write(dir.path(), "a.ts", "import './b';");
+    write(dir.path(), "b.ts", "import './c';");
+    write(dir.path(), "c.ts", "export const c = 1;");
+    let graph = Repository::scan(dir.path()).unwrap().graph;
+    assert_eq!(
+        graph
+            .dependencies
+            .iter()
+            .filter(|e| e.kind == DependencyKind::Internal)
+            .count(),
+        2
+    );
+    assert_eq!(graph.warnings.len(), 1);
+    assert!(graph.warnings[0].contains("package/absolute config extends is unsupported"));
+}
+
+#[test]
 fn aliases_support_comments_inheritance_exact_patterns_fallbacks_and_specificity() {
     let dir = TempDir::new().unwrap();
     write(

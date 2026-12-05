@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "report": "CodeVerse Architecture Guardian",
+  "repository": "v04-smoke",
+  "status": "failed",
+  "snapshotId": "e9dee0ad6049ed10e38b1ef203dd01f92858fd371dcefc4c822c5b224cf60f13",
+  "baselineSnapshotId": "b1ae91f5715ff56519c00e8e393c46616bc20a76c4bbafe409fd4a701e055328",
+  "baselineCommit": "5ce047b7568a29ca99f7688311031317a1e834ec",
+  "configPath": "codeverse.rules.json",
+  "configFingerprint": "5cc08af78ab5208b8b946af96808c6a9d5bace89c8497b61f41649fbba085a75",
+  "rules": [
+    {
+      "id": "service-boundary",
+      "kind": "forbid-dependency",
+      "severity": "error",
+      "from": ["src/service.ts"],
+      "to": ["src/feature.ts"]
+    },
+    {
+      "id": "no-new-cycles",
+      "kind": "no-cycles",
+      "severity": "error",
+      "newOnly": true
+    },
+    {
+      "id": "fanout-advisory",
+      "kind": "max-fanout",
+      "severity": "warning",
+      "from": ["src/service.ts"],
+      "max": 0
+    }
+  ],
+  "allowUnresolved": [],
+  "errorCount": 2,
+  "warningCount": 1,
+  "totalFindings": 3,
+  "findingsTruncated": false,
+  "findings": [
+    {
+      "ruleId": "fanout-advisory",
+      "severity": "warning",
+      "kind": "max-fanout",
+      "message": "src/service.ts imports 1 distinct internal files; limit is 0",
+      "file": "src/service.ts",
+      "target": null,
+      "specifier": null,
+      "line": null,
+      "cycleFiles": [],
+      "cycleSize": 0,
+      "relatedFilesTruncated": false
+    },
+    {
+      "ruleId": "no-new-cycles",
+      "severity": "error",
+      "kind": "no-cycles",
+      "message": "New circular dependency group contains 2 files",
+      "file": "src/feature.ts",
+      "target": null,
+      "specifier": null,
+      "line": null,
+      "cycleFiles": ["src/feature.ts", "src/service.ts"],
+      "cycleSize": 2,
+      "relatedFilesTruncated": false
+    },
+    {
+      "ruleId": "service-boundary",
+      "severity": "error",
+      "kind": "forbid-dependency",
+      "message": "src/service.ts imports src/feature.ts, which this rule forbids",
+      "file": "src/service.ts",
+      "target": "src/feature.ts",
+      "specifier": "@/feature",
+      "line": 1,
+      "cycleFiles": [],
+      "cycleSize": 0,
+      "relatedFilesTruncated": false
+    }
+  ],
+  "coverage": {
+    "files": 3,
+    "internalDependencies": 3,
+    "unresolvedImports": 0,
+    "acknowledgedUnresolved": 0,
+    "scanWarnings": 0,
+    "baselineWarnings": 0,
+    "baselineUnresolved": 0,
+    "unevaluatedRules": []
+  },
+  "limitations": [
+    "Rules inspect bounded static JS/TS imports, not runtime execution or semantic correctness.",
+    "Dependency boundaries use resolved internal targets; specifier rules inspect raw static import strings.",
+    "Known external imports are outside internal-boundary checks. Unresolved exceptions are explicit policy acknowledgements.",
+    "Cycle rules compare SCC member sets; explicit type-only filtering describes syntax, not compiler emit.",
+    "Results belong to source/config snapshots. Rescan after edits; files can change during analysis.",
+    "Reports retain up to 1,000 findings and 40 related cycle files; full counts and truncation remain visible."
+  ]
+}

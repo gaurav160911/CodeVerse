@@ -371,6 +371,10 @@ impl Repository {
                 .map_err(|e| e.to_string())?,
         );
         checkpoint(cancel)?;
+        // A shared invalid config may be encountered by many importers.
+        // Preserve each distinct diagnostic without multiplying the same warning.
+        graph.warnings.sort();
+        graph.warnings.dedup();
         progress(ScanProgress {
             phase: "complete".into(),
             completed: file_count,

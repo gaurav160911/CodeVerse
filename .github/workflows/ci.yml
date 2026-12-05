@@ -24,6 +24,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
       - run: cargo test -p codeverse-core --locked
+      - run: cargo test -p codeverse-core --example benchmark --locked
       - run: cargo clippy -p codeverse-core --all-targets --locked -- -D warnings
   frontend:
     runs-on: ubuntu-latest

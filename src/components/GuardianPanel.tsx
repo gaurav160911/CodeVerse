@@ -398,6 +398,7 @@ export function GuardianPanel({
           </footer>
           {source && run && (
             <ReviewSource
+              freshnessAction="Run Guardian again"
               client={client}
               reader={reader}
               reviewId={run.id}

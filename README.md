@@ -2,11 +2,13 @@
 
 **See beyond the code.** A local-first desktop explorer that maps JavaScript and TypeScript static imports.
 
-CodeVerse helps you navigate an unfamiliar codebase, review structural changes and check architectural intent. **v0.5.0 — Architecture Guardian** applies custom rules through the same Rust engine in the desktop app and headless CI. **v0.4.0 — Change Intelligence** adds reviewed Git baselines, dependency/cycle differences and deleted-file evidence. Built with Tauri 2, Rust, React, and TypeScript, it requires no account, telemetry, upload, or AI service.
+CodeVerse helps you navigate an unfamiliar codebase, review structural changes and check architectural intent. **v0.5.1 — Measured Stability** applies custom rules through the same Rust engine in the desktop app and headless CI. **v0.4.0 — Change Intelligence** adds reviewed Git baselines, dependency/cycle differences and deleted-file evidence. Built with Tauri 2, Rust, React, and TypeScript, it requires no account, telemetry, upload, or AI service.
 
 ![CodeVerse Architecture Guardian preview](docs/previews/codeverse-v0.5.0-preview.png)
 
-Project reports and earlier interface previews are in [docs](docs/README.md). The latest report records verified tests and the remaining native Guardian UI check.
+Project reports and earlier interface previews are in [docs](docs/README.md). The historical reports describe their respective checkpoints; the current stability record documents the completed Windows Guardian checks.
+
+The next implementation sequence is tracked in [the roadmap record](docs/IMPLEMENTATION.md). The completed local stability milestone and its limitations are in [the stability record](docs/STABILITY.md), with [measured benchmarks](docs/benchmarks/README.md). The current local checkpoint is version 0.5.1.
 
 ## Features
 

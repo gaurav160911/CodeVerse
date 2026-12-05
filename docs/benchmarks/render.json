@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "browser": "159.0.8154.6",
+  "mode": "Vite development server, headless Chromium",
+  "samples": [
+    {
+      "count": 100,
+      "width": 1,
+      "run": 0,
+      "nodes": 100,
+      "renderMs": 185.5,
+      "selectionMs": 283.30000001192093
+    },
+    {
+      "count": 100,
+      "width": 1,
+      "run": 1,
+      "nodes": 100,
+      "renderMs": 215,
+      "selectionMs": 32.30000001192093
+    },
+    {
+      "count": 100,
+      "width": 1,
+      "run": 2,
+      "nodes": 100,
+      "renderMs": 190.19999998807907,
+      "selectionMs": 35.900000005960464
+    },
+    {
+      "count": 100,
+      "width": 8,
+      "run": 0,
+      "nodes": 100,
+      "renderMs": 476.30000001192093,
+      "selectionMs": 50.5
+    },
+    {
+      "count": 100,
+      "width": 8,
+      "run": 1,
+      "nodes": 100,
+      "renderMs": 598.2000000178814,
+      "selectionMs": 46.30000001192093
+    },
+    {
+      "count": 100,
+      "width": 8,
+      "run": 2,
+      "nodes": 100,
+      "renderMs": 617.0999999940395,
+      "selectionMs": 32.599999994039536
+    },
+    {
+      "count": 500,
+      "width": 1,
+      "run": 0,
+      "nodes": 250,
+      "renderMs": 449.69999998807907,
+      "selectionMs": 83.2000000178814
+    },
+    {
+      "count": 500,
+      "width": 1,
+      "run": 1,
+      "nodes": 250,
+      "renderMs": 416.90000000596046,
+      "selectionMs": 59.400000005960464
+    },
+    {
+      "count": 500,
+      "width": 1,
+      "run": 2,
+      "nodes": 250,
+      "renderMs": 348,
+      "selectionMs": 72.80000001192093
+    },
+    {
+      "count": 500,
+      "width": 8,
+      "run": 0,
+      "nodes": 250,
+      "renderMs": 713.8000000119209,
+      "selectionMs": 125.5
+    },
+    {
+      "count": 500,
+      "width": 8,
+      "run": 1,
+      "nodes": 250,
+      "renderMs": 1181.4000000059605,
+      "selectionMs": 263.40000000596046
+    },
+    {
+      "count": 500,
+      "width": 8,
+      "run": 2,
+      "nodes": 250,
+      "renderMs": 1111.300000011921,
+      "selectionMs": 250.90000000596046
+    },
+    {
+      "count": 1000,
+      "width": 1,
+      "run": 0,
+      "nodes": 250,
+      "renderMs": 567.3000000119209,
+      "selectionMs": 65.2000000178814
+    },
+    {
+      "count": 1000,
+      "width": 1,
+      "run": 1,
+      "nodes": 250,
+      "renderMs": 417.09999999403954,
+      "selectionMs": 81.90000000596046
+    },
+    {
+      "count": 1000,
+      "width": 1,
+      "run": 2,
+      "nodes": 250,
+      "renderMs": 415,
+      "selectionMs": 73.7999999821186
+    },
+    {
+      "count": 1000,
+      "width": 8,
+      "run": 0,
+      "nodes": 250,
+      "renderMs": 850.4000000059605,
+      "selectionMs": 107.90000000596046
+    },
+    {
+      "count": 1000,
+      "width": 8,
+      "run": 1,
+      "nodes": 250,
+      "renderMs": 744.1999999880791,
+      "selectionMs": 80.5
+    },
+    {
+      "count": 1000,
+      "width": 8,
+      "run": 2,
+      "nodes": 250,
+      "renderMs": 601.3000000119209,
+      "selectionMs": 68.40000000596046
+    },
+    {
+      "count": 2000,
+      "width": 1,
+      "run": 0,
+      "nodes": 250,
+      "renderMs": 354.69999998807907,
+      "selectionMs": 58.70000001788139
+    },
+    {
+      "count": 2000,
+      "width": 1,
+      "run": 1,
+      "nodes": 250,
+      "renderMs": 313.40000000596046,
+      "selectionMs": 59.5
+    },
+    {
+      "count": 2000,
+      "width": 1,
+      "run": 2,
+      "nodes": 250,
+      "renderMs": 330,
+      "selectionMs": 65.19999998807907
+    },
+    {
+      "count": 2000,
+      "width": 8,
+      "run": 0,
+      "nodes": 250,
+      "renderMs": 868.2999999821186,
+      "selectionMs": 206.30000001192093
+    },
+    {
+      "count": 2000,
+      "width": 8,
+      "run": 1,
+      "nodes": 250,
+      "renderMs": 728.5999999940395,
+      "selectionMs": 75.40000000596046
+    },
+    {
+      "count": 2000,
+      "width": 8,
+      "run": 2,
+      "nodes": 250,
+      "renderMs": 692.4000000059605,
+      "selectionMs": 67.5
+    },
+    {
+      "count": 2001,
+      "width": 1,
+      "run": 0,
+      "nodes": 250,
+      "renderMs": 333.5,
+      "selectionMs": 46.30000001192093
+    },
+    {
+      "count": 2001,
+      "width": 1,
+      "run": 1,
+      "nodes": 250,
+      "renderMs": 281.40000000596046,
+      "selectionMs": 47.10000002384186
+    },
+    {
+      "count": 2001,
+      "width": 1,
+      "run": 2,
+      "nodes": 250,
+      "renderMs": 281.90000000596046,
+      "selectionMs": 57.400000005960464
+    },
+    {
+      "count": 2001,
+      "width": 8,
+      "run": 0,
+      "nodes": 250,
+      "renderMs": 556.3000000119209,
+      "selectionMs": 68.40000000596046
+    },
+    {
+      "count": 2001,
+      "width": 8,
+      "run": 1,
+      "nodes": 250,
+      "renderMs": 600.0999999940395,
+      "selectionMs": 56.30000001192093
+    },
+    {
+      "count": 2001,
+      "width": 8,
+      "run": 2,
+      "nodes": 250,
+      "renderMs": 703.4000000059605,
+      "selectionMs": 55.30000001192093
+    }
+  ]
+}

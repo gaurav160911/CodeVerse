@@ -84,3 +84,18 @@ it('preserves the prior report when a fresh configuration check fails', async ()
   expect(await screen.findByRole('alert')).toHaveTextContent('Invalid rules JSON');
   expect(screen.getByRole('heading', { name: 'Rules need attention' })).toBeVisible();
 });
+
+it('directs stale Guardian evidence to a new check and suppresses the old line highlight', async () => {
+  setup({
+    guardianSource: async () => ({
+      content: "// moved\nimport { formatCount } from './lib/format';",
+      contentHash: 'edited',
+      changedSinceScan: true,
+    }),
+  });
+  await userEvent.click(screen.getByRole('button', { name: 'Run architecture checks' }));
+  await screen.findByRole('heading', { name: 'Rules need attention' });
+  await userEvent.click(screen.getByRole('button', { name: /src\/app.ts:3/ }));
+  expect(await screen.findByText(/Run Guardian again before relying/)).toBeVisible();
+  expect(screen.getByLabelText('Source of src/app.ts').querySelector('.evidence-line')).toBeNull();
+});

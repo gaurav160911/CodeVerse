@@ -12,12 +12,14 @@ export function ReviewSource({
   target,
   onClose,
   reader,
+  freshnessAction = 'Compare again',
 }: {
   client: RepositoryClient;
   reviewId: string;
   target: ReviewSourceTarget;
   onClose: () => void;
   reader?: RepositoryClient['reviewSource'];
+  freshnessAction?: string;
 }) {
   const load = reader ?? client.reviewSource;
   const [preview, setPreview] = useState<CheckedPreview | null>(null),
@@ -60,7 +62,8 @@ export function ReviewSource({
         <>
           {preview.changedSinceScan && (
             <p className="stale-preview">
-              Source changed after comparison. Compare again before relying on these evidence lines.
+              Source changed after analysis. {freshnessAction} before relying on these evidence
+              lines.
             </p>
           )}
           <SourcePreview
