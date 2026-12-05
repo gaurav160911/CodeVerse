@@ -16,7 +16,7 @@ fn capture(mut reader: impl Read, cap: usize, overflow: &AtomicBool) -> Result<V
         .map_err(|e| e.to_string())?;
     if bytes.len() > cap {
         overflow.store(true, Ordering::Relaxed);
-        return Err("Git output exceeds the analysis budget".into());
+        return Err("Local process output exceeds the analysis budget".into());
     }
     Ok(bytes)
 }
@@ -24,10 +24,20 @@ fn capture(mut reader: impl Read, cap: usize, overflow: &AtomicBool) -> Result<V
 /// Fixed Git builtins only. Drain both pipes concurrently, bound output and wall time,
 /// and kill on cancellation. No shell, pager, filters, hooks or network commands.
 pub(super) fn run(
+    command: Command,
+    input: Vec<u8>,
+    cap: usize,
+    cancel: &AtomicBool,
+) -> Result<Vec<u8>, String> {
+    run_as(command, input, cap, cancel, "Git")
+}
+
+pub(crate) fn run_as(
     mut command: Command,
     input: Vec<u8>,
     cap: usize,
     cancel: &AtomicBool,
+    label: &str,
 ) -> Result<Vec<u8>, String> {
     checkpoint(cancel)?;
     command
@@ -41,10 +51,10 @@ pub(super) fn run(
     }
     let mut child = command
         .spawn()
-        .map_err(|e| format!("Cannot start installed Git: {e}"))?;
-    let stdout = child.stdout.take().ok_or("Git stdout unavailable")?;
-    let stderr = child.stderr.take().ok_or("Git stderr unavailable")?;
-    let mut stdin = child.stdin.take().ok_or("Git stdin unavailable")?;
+        .map_err(|e| format!("Cannot start installed {label}: {e}"))?;
+    let stdout = child.stdout.take().ok_or("Process stdout unavailable")?;
+    let stderr = child.stderr.take().ok_or("Process stderr unavailable")?;
+    let mut stdin = child.stdin.take().ok_or("Process stdin unavailable")?;
     let overflow = AtomicBool::new(false);
     thread::scope(|scope| {
         let output = scope.spawn(|| capture(stdout, cap, &overflow));
@@ -61,7 +71,7 @@ pub(super) fn run(
                 break Err(if cancel.load(Ordering::Relaxed) {
                     "Scan cancelled"
                 } else {
-                    "Git command exceeded its time/output budget"
+                    "Local process exceeded its time/output budget"
                 }
                 .to_string());
             }
@@ -83,7 +93,7 @@ pub(super) fn run(
         let errors = errors?;
         if !status.success() {
             return Err(format!(
-                "Git could not complete the local operation: {}",
+                "{label} could not complete the local operation: {}",
                 String::from_utf8_lossy(&errors).trim()
             ));
         }

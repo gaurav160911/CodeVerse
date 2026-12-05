@@ -1,5 +1,30 @@
 import { expect, test } from '@playwright/test';
 
+test('Semantic Intelligence shows real compiler evidence, impact and safe exports', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Explore an example/ }).click();
+  await page.getByRole('button', { name: 'Semantic Intelligence', exact: true }).click();
+  await page.getByRole('button', { name: 'Analyze symbols' }).click();
+  await expect(page.getByRole('heading', { name: 'Semantic coverage incomplete' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Search semantic symbols' }).fill('formatCount');
+  await page.getByRole('button', { name: /formatCount FunctionDeclaration/ }).click();
+  await expect(
+    page.getByLabel('Symbol impact map').locator('.react-flow__node').first(),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Open declaration' }).click();
+  await expect(page.getByLabel('Source of src/lib/format.ts')).toContainText('formatCount');
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Semantic JSON' }).click();
+  const download = await pending;
+  await download.saveAs('tests/artifacts/semantic-report.json');
+  expect(download.suggestedFilename()).toBe('codeverse-semantic.json');
+  expect(errors).toEqual([]);
+});
+
 test('bundled project supports real graph selection, preview, search, focus and zoom', async ({
   page,
 }) => {

@@ -1,3 +1,62 @@
+.semantic-columns {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(400px, 3fr);
+  gap: 24px;
+  padding: 24px;
+  align-items: start;
+}
+.semantic-columns > div {
+  min-width: 0;
+}
+.guardian-coverage {
+  padding: 20px 24px;
+  overflow-wrap: anywhere;
+}
+.guardian-coverage article {
+  margin: 12px 0;
+  padding: 15px;
+  background: #152237;
+  border: 1px solid #35435c;
+  border-radius: 8px;
+}
+.semantic-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 6px 0;
+  padding: 10px;
+  background: #141f32;
+  color: #cdd9ed;
+  border: 1px solid #35435c;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.semantic-row small {
+  display: block;
+  color: #9bacc5;
+  margin-top: 5px;
+}
+.semantic-columns .react-flow__node-default {
+  background: #19283d;
+  color: #dce5f2;
+  border: 1px solid #688ac8;
+  border-radius: 7px;
+  font-size: 12px;
+}
+.guardian-filters select,
+.guardian-filters input:not([type]),
+.guardian-filters input[type='text'] {
+  background: #152237;
+  color: #dce5f2;
+  border: 1px solid #405371;
+  border-radius: 6px;
+  padding: 9px;
+  min-width: 140px;
+}
+.semantic-row[aria-pressed='true'] {
+  border-color: #a5bfff;
+  background: #243957;
+}
 .guardian-panel {
   background: #101826;
   color: #a8bfd6;

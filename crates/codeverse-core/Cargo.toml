@@ -1,6 +1,6 @@
 [package]
 name = "codeverse-core"
-version = "0.5.1"
+version = "0.6.0"
 edition = "2021"
 license = "MIT"
 description = "Read-only, bounded JavaScript and TypeScript dependency analysis"

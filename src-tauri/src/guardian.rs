@@ -8,9 +8,9 @@ use std::sync::Arc;
 use tauri::{Emitter, State};
 
 pub(super) struct Snapshot {
-    id: String,
+    pub(super) id: String,
     current: Arc<Repository>,
-    baseline: Option<BaselineContext>,
+    pub(super) baseline: Option<BaselineContext>,
 }
 #[derive(Serialize)]
 pub struct GuardianRun {
@@ -38,23 +38,7 @@ pub async fn run_guardian(
         return Err("Pause automatic refresh before checking architecture".into());
     }
     let baseline = if let Some(token) = baseline_token {
-        let from_review = session.review.baseline(&token)?;
-        let previous = {
-            let last = session
-                .guardian
-                .lock()
-                .map_err(|_| "Guardian lock unavailable")?;
-            last.as_ref()
-                .filter(|r| r.id == token)
-                .and_then(|r| r.baseline.clone())
-        };
-        let context = from_review
-            .or(previous)
-            .ok_or("The reviewed baseline expired; compare it again in Change Intelligence")?;
-        if context.root != root {
-            return Err("The baseline belongs to another repository".into());
-        }
-        Some(context)
+        Some(crate::semantic::approved(&session, &token, &root)?)
     } else {
         None
     };

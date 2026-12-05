@@ -5,7 +5,7 @@ import type { RepositoryClient, RepositoryGraph, ScanProgress, CheckedPreview } 
 async function saveLocalReport(
   content: string,
   format: 'md' | 'json',
-  reportKind: 'impact' | 'review' | 'guardian',
+  reportKind: 'impact' | 'review' | 'guardian' | 'semantic' | 'audit',
 ) {
   if (isTauri()) return invoke<boolean>('save_report', { content, format, reportKind });
   const url = URL.createObjectURL(
@@ -33,6 +33,11 @@ export const client: RepositoryClient = {
     invoke('run_guardian', { requestId, baselineToken: baselineToken ?? null }),
   guardianSource: (runId, id) => invoke('read_guardian_source', { runId, id }),
   saveGuardianReport: (content, format) => saveLocalReport(content, format, 'guardian'),
+  runSemantics: (requestId, baselineToken) =>
+    invoke('run_semantics', { requestId, baselineToken: baselineToken ?? null }),
+  semanticSource: (reviewId, side, id) =>
+    invoke('read_semantic_source', { runId: reviewId, side, id }),
+  saveSemanticReport: (content, format) => saveLocalReport(content, format, 'semantic'),
   inspectBaseline: (revision, requestId) => invoke('inspect_baseline', { revision, requestId }),
   compareBaseline: (commit, requestId) => invoke('compare_baseline', { commit, requestId }),
   reviewSource: (reviewId, side, id) => invoke('read_review_source', { reviewId, side, id }),

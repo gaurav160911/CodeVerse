@@ -1,5 +1,13 @@
 # Local verification
 
+## v0.6.0 — Semantic Intelligence
+
+The compiler comparison suite covers nine scenarios (including anonymous default declarations and unsupported project references/config contexts). Rust adds two manifest/API tests and one prepared-runtime roundtrip/cancellation test, explicitly run with --include-ignored. Vitest adds five traversal/report/UI tests; Chromium adds one real compiler-example workflow. Full observed totals after verification: 119 functional/fixture tests, plus the separate graph measurement test. Build, workspace tests, Clippy, formatting and the local self-policy are required for this checkpoint; no remote run for these local changes is claimed.
+
+Windows native observations: the packaged resource runtime ran against the controlled three-file repository; the symbol explorer showed real compiler declarations/references and opened current source. After approving baseline 5ce047b7568a29ca99f7688311031317a1e834ec, semantic analysis showed four API candidates (one added export, one removed export, two changed signatures), labelled baseline/current incomplete. The removed legacy export opened committed source from its immutable baseline. Native semantic export dialogs and native semantic cancellation were not separately exercised; browser exports and Rust process cancellation passed, while the shared native save mechanism and session cancellation were exercised in 0.5.1. These are explicit remaining native validation items.
+
+Three debug headless observations for the seven-file constellation fixture were 3,309.6, 3,129.9 and 3,115.9 ms, including startup, runtime integrity hashing, compiler library load and OS cache effects. Prepared Windows resources occupied 107,710,670 bytes. This is a small incomplete fixture, not a large-repository semantic performance claim. See [raw observations](docs/semantic-measurements.json) and [supported scope](docs/SEMANTICS.md).
+
 ## v0.5.1 — Measured Stability
 
 The current [stability record](docs/STABILITY.md) adds 101 passing functional/fixture tests and a separate Chromium measurement test, actual benchmark data, native Guardian baseline/source/freshness/report observations including native repeated baseline, failure and cancellation checks, with explicit measurement limitations. The v0.5.0 [remote workflow](https://github.com/gaurav160911/CodeVerse/actions/runs/47487970000) was observed successful for commit 8f9e9b0; candidate work has not run remotely. Historical verification below describes its checkpoint, not the latest gate state.

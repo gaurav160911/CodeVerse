@@ -1,0 +1,2 @@
+# Preserve upstream license formatting; its indentation is not project code style.
+semantic/NODE-LICENSE-v25.8.1.txt whitespace=-space-before-tab

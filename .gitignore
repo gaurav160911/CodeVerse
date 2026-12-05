@@ -11,3 +11,4 @@ src-tauri/gen/
 .DS_Store
 .idea/
 .vscode/
+semantic-runtime/

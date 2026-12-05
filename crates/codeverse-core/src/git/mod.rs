@@ -1,5 +1,5 @@
 //! Read-only Git review. Never checkout, fetch, execute filters, or alter the index.
-mod process;
+pub(crate) mod process;
 mod review;
 mod snapshot;
 pub use review::{GitReview, ReviewGraph};

@@ -83,6 +83,12 @@ export interface RepositoryClient {
   ): Promise<import('./guardian').GuardianRun>;
   guardianSource?(runId: string, id: string): Promise<CheckedPreview>;
   saveGuardianReport?(content: string, format: 'md' | 'json'): Promise<boolean>;
+  runSemantics?(
+    requestId: string,
+    baselineToken?: string,
+  ): Promise<import('./semantic').SemanticRun>;
+  semanticSource?: RepositoryClient['reviewSource'];
+  saveSemanticReport?(content: string, format: 'md' | 'json'): Promise<boolean>;
   reviewSource?(
     reviewId: string,
     side: 'baseline' | 'current',

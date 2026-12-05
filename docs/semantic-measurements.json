@@ -1,0 +1,13 @@
+{
+  "runsMs": [3309.5544, 3129.9082, 3115.9169],
+  "runtimeBytes": 107710670,
+  "limitations": [
+    "Includes process startup, integrity hashing, standard libraries and OS cache effects.",
+    "Seven-file incomplete fixture; no large-project semantic latency guarantee.",
+    "Measured separately from scanner benchmarks; not a paired regression comparison."
+  ],
+  "measuredAt": "2026-12-05",
+  "fixture": "examples/constellation",
+  "schemaVersion": 1,
+  "profile": "debug"
+}

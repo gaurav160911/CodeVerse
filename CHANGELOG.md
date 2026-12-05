@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 — Semantic Intelligence
+
+- Add a pinned TypeScript 5.9.3 / Node 25.8.1 offline compiler worker with manifest-only project reads, local config data, standard libraries, integrity checks, memory/output bounds, deadline and cancellation.
+- Extract compiler-bound declarations, references and call/construction evidence. Follow aliases/re-exports, retain distinct scopes/overloads, distinguish type-only and candidate dispatch, and expose unresolved targets and diagnostics.
+- Add a native symbol explorer, search/kind/evidence filters, interactive bounded reverse-impact map, exact source navigation, reviewed-baseline API differences, and local JSON/Markdown reports.
+- Add the headless codeverse-semantic CLI, prepared runtime packaging commands, real compiler-generated browser example, worker comparison fixtures, Rust transport/freshness tests and UI/browser coverage.
+
+See docs/SEMANTICS.md and VERIFICATION.md for supported scope and measured overhead. Incomplete projects remain visibly incomplete. Compatibility changes are candidates; runtime behavior, project type correctness, workspace/package discovery and complete project-reference semantics are not claimed. No installer/signature or remote 0.6 workflow is claimed.
+
 ## 0.5.1 — Measured Stability
 
 - Add disposable deterministic scan fixtures at 100/500/1,000/2,000 files, two dependency densities and 2,001-file partial-coverage cases. Measure repeated scans, edited rescan, cooperative cancellation, peak working-set samples and real impact traversal.

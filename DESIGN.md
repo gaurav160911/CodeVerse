@@ -153,6 +153,10 @@ Exact duplicate diagnostic strings are sorted and deduplicated after scanning; d
 
 ## Change history
 
+### 2026-12-05 — Semantic Intelligence
+
+Added an isolated pinned compiler worker fed only Rust-authorized JSON source/config data. A custom virtual compiler host and resource-limited Node process preserve the filesystem boundary; no selected-project plugins or scripts execute. The desktop and headless command share worker transport and API-difference logic. Dedicated source sessions retain immutable baseline ownership, fail on expiration, and detect changed current content. UI relationships distinguish compiler bindings, uncertain dispatch and missing targets. See docs/SEMANTICS.md for schema, limits, packaging, compiler subset and remaining project-attribution gaps.
+
 ### 2026-12-05 — Architecture Guardian
 
 Added shared data-only policy evaluation, strict coverage status, headless exit contracts, a native findings/source workflow, local reports and CI configuration. Tested type-only boundaries/cycles, missing baselines, configuration failures, explicit asset acknowledgements, report limits and parser compatibility. Native Guardian interaction remains unverified after the user stopped desktop control; the v0.4 native review workflow was verified separately.

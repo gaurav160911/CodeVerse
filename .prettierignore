@@ -8,3 +8,5 @@ Cargo.lock
 tests/artifacts
 test-results
 playwright-report
+semantic-runtime
+semantic/NODE-LICENSE-v25.8.1.txt

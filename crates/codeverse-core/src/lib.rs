@@ -5,6 +5,7 @@ pub mod guardian;
 mod intelligence;
 mod parser;
 mod resolver;
+pub mod semantic;
 mod symbols;
 pub use intelligence::Cycle;
 pub use symbols::{Symbol, SymbolRelation};

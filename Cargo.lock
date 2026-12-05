@@ -524,12 +524,13 @@ dependencies = [
 
 [[package]]
 name = "codeverse"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "codeverse-core",
  "notify",
  "rfd",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tempfile",
@@ -537,7 +538,7 @@ dependencies = [
 
 [[package]]
 name = "codeverse-core"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "globset",
  "ignore",

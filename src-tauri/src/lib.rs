@@ -1,5 +1,6 @@
 mod guardian;
 mod review;
+mod semantic;
 mod watching;
 use codeverse_core::{Graph, Preview, Repository, ScanProgress};
 use notify::RecommendedWatcher;
@@ -19,6 +20,7 @@ struct Session {
     watching: AtomicBool,
     review: review::ReviewSession,
     guardian: Mutex<Option<guardian::Snapshot>>,
+    semantic: Mutex<Option<semantic::Snapshot>>,
 }
 
 struct ScanLease {
@@ -58,6 +60,10 @@ fn publish(session: &Session, lease: &ScanLease, repository: Repository) -> Resu
         return Err("Scan cancelled".into());
     }
     session.review.clear()?;
+    *session
+        .semantic
+        .lock()
+        .map_err(|_| "Semantic lock unavailable")? = None;
     *session
         .guardian
         .lock()
@@ -244,7 +250,10 @@ async fn save_report(
         return Err("Unsupported or oversized CodeVerse report".into());
     }
     let kind = report_kind.as_deref().unwrap_or("impact");
-    if !matches!(kind, "impact" | "review" | "guardian") {
+    if !matches!(
+        kind,
+        "impact" | "review" | "guardian" | "semantic" | "audit"
+    ) {
         return Err("Unsupported report kind".into());
     }
     let filename = format!("codeverse-{kind}.{format}");
@@ -253,6 +262,10 @@ async fn save_report(
             "Save Architecture Guardian report"
         } else if kind == "review" {
             "Save CodeVerse review report"
+        } else if kind == "semantic" {
+            "Save Semantic Intelligence report"
+        } else if kind == "audit" {
+            "Save CodeVerse change audit"
         } else {
             "Save Impact Radar report"
         })
@@ -307,7 +320,9 @@ pub fn run() {
             review::compare_baseline,
             review::read_review_source,
             guardian::run_guardian,
-            guardian::read_guardian_source
+            guardian::read_guardian_source,
+            semantic::run_semantics,
+            semantic::read_semantic_source
         ])
         .run(tauri::generate_context!())
         .expect("Unable to run CodeVerse");

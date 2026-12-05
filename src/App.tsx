@@ -17,6 +17,9 @@ const ChangeStudio = lazy(() =>
 const GuardianPanel = lazy(() =>
   import('./components/GuardianPanel').then((module) => ({ default: module.GuardianPanel })),
 );
+const SemanticPanel = lazy(() =>
+  import('./components/SemanticPanel').then((m) => ({ default: m.SemanticPanel })),
+);
 
 export function App({ client = desktopClient }: { client?: RepositoryClient }) {
   const {
@@ -47,6 +50,7 @@ export function App({ client = desktopClient }: { client?: RepositoryClient }) {
   const [radarOpen, setRadarOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
   const [guardianOpen, setGuardianOpen] = useState(false);
+  const [semanticOpen, setSemanticOpen] = useState(false);
   const [reviewContext, setReviewContext] = useState<ReviewedContext | null>(null);
   const [reviewBusy, setReviewBusy] = useState(false);
   const [changedFiles, setChangedFiles] = useState<string[]>([]);
@@ -61,6 +65,7 @@ export function App({ client = desktopClient }: { client?: RepositoryClient }) {
   function openRadar() {
     setStudioOpen(false);
     setGuardianOpen(false);
+    setSemanticOpen(false);
     if (changeRoot !== graph?.root) {
       setChangedFiles(selected ? [selected] : []);
       setChangeRoot(graph?.root ?? null);
@@ -105,7 +110,7 @@ export function App({ client = desktopClient }: { client?: RepositoryClient }) {
             <span className="local-badge">
               <span /> All local. All yours.
             </span>
-            <span className="version">v0.5.1</span>
+            <span className="version">v0.6.0</span>
           </div>
         </header>
         <div className="page-heading">
@@ -220,13 +225,16 @@ export function App({ client = desktopClient }: { client?: RepositoryClient }) {
                 {(['files', 'clusters', 'symbols'] as const).map((view) => (
                   <button
                     key={view}
-                    aria-pressed={!radarOpen && !studioOpen && !guardianOpen && mode === view}
+                    aria-pressed={
+                      !radarOpen && !studioOpen && !guardianOpen && !semanticOpen && mode === view
+                    }
                     disabled={reviewBusy}
                     onClick={() => {
                       setMode(view);
                       setRadarOpen(false);
                       setStudioOpen(false);
                       setGuardianOpen(false);
+                      setSemanticOpen(false);
                     }}
                   >
                     {view === 'files'
@@ -250,6 +258,7 @@ export function App({ client = desktopClient }: { client?: RepositoryClient }) {
                     setStudioOpen(true);
                     setRadarOpen(false);
                     setGuardianOpen(false);
+                    setSemanticOpen(false);
                   }}
                 >
                   Change Intelligence
@@ -259,11 +268,24 @@ export function App({ client = desktopClient }: { client?: RepositoryClient }) {
                   disabled={busy || reviewBusy}
                   onClick={() => {
                     setGuardianOpen(true);
+                    setSemanticOpen(false);
                     setStudioOpen(false);
                     setRadarOpen(false);
                   }}
                 >
                   Architecture Guardian
+                </button>
+                <button
+                  aria-pressed={semanticOpen}
+                  disabled={busy || reviewBusy}
+                  onClick={() => {
+                    setGuardianOpen(false);
+                    setStudioOpen(false);
+                    setRadarOpen(false);
+                    setSemanticOpen(true);
+                  }}
+                >
+                  Semantic Intelligence
                 </button>
               </div>
               <div className="analysis-toggles">
@@ -271,7 +293,7 @@ export function App({ client = desktopClient }: { client?: RepositoryClient }) {
                   <input
                     type="checkbox"
                     checked={cyclesOnly}
-                    disabled={radarOpen || studioOpen || guardianOpen}
+                    disabled={radarOpen || studioOpen || guardianOpen || semanticOpen}
                     onChange={(e) => setCyclesOnly(e.target.checked)}
                   />
                   Cycles only
@@ -280,7 +302,7 @@ export function App({ client = desktopClient }: { client?: RepositoryClient }) {
                   <input
                     type="checkbox"
                     checked={impact}
-                    disabled={!selected || radarOpen || studioOpen || guardianOpen}
+                    disabled={!selected || radarOpen || studioOpen || guardianOpen || semanticOpen}
                     onChange={(e) => setImpact(e.target.checked)}
                   />
                   Impact of selection
@@ -295,7 +317,7 @@ export function App({ client = desktopClient }: { client?: RepositoryClient }) {
                 </button>
               </div>
             </div>
-            {!radarOpen && !studioOpen && !guardianOpen && mode === 'symbols' && (
+            {!radarOpen && !studioOpen && !guardianOpen && !semanticOpen && mode === 'symbols' && (
               <div className="analysis-note">
                 Static symbol candidates: direct named calls, construction and inheritance. Dynamic
                 dispatch, shadowing and re-export bindings can be incomplete.
@@ -309,7 +331,42 @@ export function App({ client = desktopClient }: { client?: RepositoryClient }) {
                 </button>
               </div>
             )}
-            {guardianOpen ? (
+            {semanticOpen ? (
+              <Suspense
+                fallback={
+                  <p role="status" className="review-notice">
+                    Loading Semantic Intelligence…
+                  </p>
+                }
+              >
+                <SemanticPanel
+                  key={graph.root}
+                  client={client}
+                  demo={demo}
+                  context={reviewContext?.root === graph.root ? reviewContext : null}
+                  onBusy={setReviewBusy}
+                  onPrepare={async () => {
+                    if (watching) await toggleWatching();
+                  }}
+                  onBaseline={() => {
+                    setSemanticOpen(false);
+                    setStudioOpen(true);
+                  }}
+                  onResult={(result) => {
+                    adoptGraph(result.current);
+                    setReviewContext(
+                      result.baselineCommit
+                        ? {
+                            id: result.id,
+                            commit: result.baselineCommit,
+                            root: result.current.root,
+                          }
+                        : null,
+                    );
+                  }}
+                />
+              </Suspense>
+            ) : guardianOpen ? (
               <Suspense
                 fallback={
                   <p className="review-notice" role="status">
@@ -330,6 +387,7 @@ export function App({ client = desktopClient }: { client?: RepositoryClient }) {
                   }}
                   onBaseline={() => {
                     setGuardianOpen(false);
+                    setSemanticOpen(false);
                     setStudioOpen(true);
                   }}
                   onChecked={(result) =>
