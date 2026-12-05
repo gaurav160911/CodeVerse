@@ -153,6 +153,10 @@ Exact duplicate diagnostic strings are sorted and deduplicated after scanning; d
 
 ## Change history
 
+### 2026-12-05 — Headless change-audit preview
+
+Introduced a deterministic pure reporting engine shared with codeverse-audit. It combines normalized graph differences, independent baseline-deletion reachability, rule identity deltas, policy fingerprints, retained reviewed-policy enforcement, declared semantic scope and compiler API candidates. Current-only audits do not label violations as new. Reports preserve full counts/coverage and errors retain exit precedence when retained findings truncate. This is a CLI slice; desktop session integration and semantic-reference blast-radius consolidation remain pending. No new language adapter is advertised. See docs/AUDIT-PREVIEW.md for limits and acceptance evidence.
+
 ### 2026-12-05 — Semantic Intelligence
 
 Added an isolated pinned compiler worker fed only Rust-authorized JSON source/config data. A custom virtual compiler host and resource-limited Node process preserve the filesystem boundary; no selected-project plugins or scripts execute. The desktop and headless command share worker transport and API-difference logic. Dedicated source sessions retain immutable baseline ownership, fail on expiration, and detect changed current content. UI relationships distinguish compiler bindings, uncertain dispatch and missing targets. See docs/SEMANTICS.md for schema, limits, packaging, compiler subset and remaining project-attribution gaps.

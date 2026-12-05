@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Change Auditor headless preview
+
+- Add a deterministic codeverse-audit engine/CLI that combines current/baseline file changes, dependency/cycle deltas, snapshot-specific impact evidence, test-path candidates, Guardian finding deltas and compiler public API candidates.
+- Preserve current/reviewed policy identities and evaluate reviewed policy on current source; changed or unavailable baseline policy cannot silently pass.
+- Add explicit current-only/file-only scopes, complete/error/incomplete exit contracts, bounded JSON/Markdown, error precedence under finding truncation, and real Git/index preservation tests.
+
+This is a v0.7 implementation slice, not a completed v0.7 release. The desktop workbench, complete semantic-reference impact consolidation, native audit verification and dedicated remote audit acceptance remain pending. v0.8 adapters have not started. See docs/AUDIT-PREVIEW.md.
+
 ## 0.6.0 — Semantic Intelligence
 
 - Add a pinned TypeScript 5.9.3 / Node 25.8.1 offline compiler worker with manifest-only project reads, local config data, standard libraries, integrity checks, memory/output bounds, deadline and cancellation.

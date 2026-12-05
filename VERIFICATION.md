@@ -1,5 +1,11 @@
 # Local verification
 
+## Unreleased — headless audit preview
+
+Eleven additional audit integration tests pass, including the real prepared compiler/API test run explicitly with --include-ignored. The final workspace regression, strict Clippy and formatting checks cover the preview. Total verified functional/fixture tests across this source are 130: 57 core integration tests (including the two prepared-runtime cases), one benchmark fixture test, four desktop tests, 52 Vitest tests, seven Chromium workflows and nine compiler-worker scenarios. The separate Chromium measurement test is additional. Frontend workflows are unchanged by the headless preview and retain their v0.6 verification.
+
+The audit tests verify current/baseline finding states, preserved source lines, policy changes/acknowledgements and reviewed-policy enforcement, deleted-file proof with modified callers, alias-only retargeting, test candidates, type/path/report bounds, Markdown escaping, error precedence after advisory truncation, real Git/index/worktree preservation, unavailable compiler coverage, cancellation and API snapshot identities. This does not verify a desktop audit workbench: none is implemented. v0.7 is incomplete, and v0.8 adapters are not implemented. See [preview scope](docs/AUDIT-PREVIEW.md).
+
 ## v0.6.0 — Semantic Intelligence
 
 The compiler comparison suite covers nine scenarios (including anonymous default declarations and unsupported project references/config contexts). Rust adds two manifest/API tests and one prepared-runtime roundtrip/cancellation test, explicitly run with --include-ignored. Vitest adds five traversal/report/UI tests; Chromium adds one real compiler-example workflow. Full observed totals after verification: 119 functional/fixture tests, plus the separate graph measurement test. Build, workspace tests, Clippy, formatting and the local self-policy are required for this checkpoint; no remote run for these local changes is claimed.

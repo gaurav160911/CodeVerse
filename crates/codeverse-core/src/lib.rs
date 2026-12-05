@@ -1,5 +1,6 @@
 //! Read-only repository analysis. No project code or configuration is executed.
 mod aliases;
+pub mod audit;
 pub mod git;
 pub mod guardian;
 mod intelligence;

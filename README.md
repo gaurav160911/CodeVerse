@@ -10,6 +10,10 @@ Project reports and earlier interface previews are in [docs](docs/README.md). Th
 
 The implementation sequence is tracked in [the roadmap record](docs/IMPLEMENTATION.md). Read the [semantic runtime, evidence and limitations](docs/SEMANTICS.md) before using compiler analysis. The earlier [stability record](docs/STABILITY.md) retains [measured benchmarks](docs/benchmarks/README.md).
 
+The source also includes an experimental [headless Change Auditor](docs/AUDIT-PREVIEW.md), a tested engine/CLI slice for the next milestone. Its desktop workbench and the later language adapters remain pending.
+
+See [current implementation status](docs/STATUS.md) for completed checkpoints, verification and remaining roadmap work.
+
 ## Features
 
 - Native folder selection and manual rescanning; Git initialization is optional.
