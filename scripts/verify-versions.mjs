@@ -4,7 +4,7 @@ const read = (file) => readFile(new URL(file, root), 'utf8');
 const json = async (file) => JSON.parse(await read(file));
 const version = (await json('package.json')).version;
 const lock = await json('package-lock.json');
-const cargo = await read('Cargo.lock');
+const cargo = (await read('Cargo.lock')).replaceAll('\r\n', '\n');
 const rust = async (file) => (await read(file)).match(/^version = "([^"]+)"/m)?.[1];
 const versions = [
   lock.version,

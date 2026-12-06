@@ -16,6 +16,8 @@ The run on `a6d0c2d` reached `npm ci` and failed in Frontend, Semantic, Audit an
 
 The first verification run passed installation and exposed a separate Linux runtime failure. Semantic tests reported “Invalid compiler resource location or size”, and Audit lost compiler-backed evidence. The official `node-v25.8.1-linux-x64/bin/node` is 128,665,128 bytes. The old 120 MiB ceiling was 125,829,120 bytes. The resource verifier now has a 256 MiB executable ceiling, 16 MiB limit per other file, and a 320 MiB aggregate ceiling. [First verification run](https://github.com/gaurav160911/CodeVerse/actions/runs/47622705228)
 
+The next run passed all seven application verification jobs. The chained Windows installer job failed at version consistency because the Cargo.lock matcher assumed LF on a CRLF checkout. An isolated CRLF copy reproduced the failure. The matcher now normalizes CRLF, and Git attributes establish consistent text line endings for fresh checkouts. [Windows candidate preflight run](https://github.com/gaurav160911/CodeVerse/actions/runs/47623553432)
+
 ### Local verification
 
 A fresh install, version check, production build, 52 Vitest tests, 9 worker tests, 65 Rust workspace tests including compiler cases, 10 Chromium workflows, strict Clippy, and formatting passed during the stabilization. The focused semantic and audit run repeated all 15 cases after the runtime-bound change. The local audit of the extracted MSI used a real Git baseline, verified 105 runtime hashes, and recovered two deleted-symbol paths with developer tools absent from PATH.
