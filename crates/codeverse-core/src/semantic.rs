@@ -17,6 +17,11 @@ pub fn development_runtime() -> PathBuf {
 fn verify_runtime(runtime: &Path, cancel: &AtomicBool) -> Result<&'static str, String> {
     use sha2::{Digest, Sha256};
     const UNAVAILABLE: &str = "Offline compiler resources are missing or unreadable. Use a complete CodeVerse package or regenerate the development runtime.";
+    const MIB: u64 = 1_048_576;
+    // Official Node executables differ considerably by platform and architecture.
+    const MAX_EXECUTABLE_BYTES: u64 = 256 * MIB;
+    const MAX_OTHER_RESOURCE_BYTES: u64 = 16 * MIB;
+    const MAX_RUNTIME_BYTES: u64 = 320 * MIB;
     let manifest = read_bounded(&runtime.join("runtime.json")).map_err(|_| UNAVAILABLE)?;
     let metadata: Value =
         serde_json::from_str(&manifest).map_err(|_| "Invalid compiler runtime manifest")?;
@@ -59,6 +64,8 @@ fn verify_runtime(runtime: &Path, cancel: &AtomicBool) -> Result<&'static str, S
     if hashes.len() > 180 {
         return Err("Compiler resource count exceeds its budget".into());
     }
+    let mut runtime_bytes = 0;
+    let mut buffer = [0u8; 64 * 1024];
     for (name, expected) in hashes {
         checkpoint(cancel)?;
         let valid_library = name.strip_prefix("lib/").is_some_and(|file| {
@@ -82,29 +89,40 @@ fn verify_runtime(runtime: &Path, cancel: &AtomicBool) -> Result<&'static str, S
         }
         let path = runtime.join(name);
         let canonical = path.canonicalize().map_err(|_| UNAVAILABLE)?;
-        let mut file = File::open(&canonical).map_err(|_| UNAVAILABLE)?;
-        if !canonical.starts_with(runtime)
-            || !file
-                .metadata()
-                .is_ok_and(|meta| meta.is_file() && meta.len() <= 120 * 1_048_576)
-        {
-            return Err("Invalid compiler resource location or size".into());
+        if !canonical.starts_with(runtime) {
+            return Err("Compiler resource escaped the runtime directory".into());
         }
+        let limit = if name == executable {
+            MAX_EXECUTABLE_BYTES
+        } else {
+            MAX_OTHER_RESOURCE_BYTES
+        };
+        let size = fs::metadata(&canonical)
+            .map_err(|_| UNAVAILABLE)
+            .and_then(|metadata| {
+                if metadata.is_file() && metadata.len() <= limit {
+                    Ok(metadata.len())
+                } else {
+                    Err("Compiler resource has an invalid type or exceeds its size budget")
+                }
+            })?;
+        if runtime_bytes + size > MAX_RUNTIME_BYTES {
+            return Err("Compiler runtime exceeds its aggregate size budget".into());
+        }
+        let mut file = File::open(&canonical).map_err(|_| UNAVAILABLE)?;
         let mut digest = Sha256::new();
-        let mut buffer = [0u8; 64 * 1024];
         let mut read = 0;
         loop {
             let count = file.read(&mut buffer).map_err(|_| UNAVAILABLE)?;
             if count == 0 {
                 break;
             }
-            read += count;
-            if read > 120 * 1_048_576 {
+            read += count as u64;
+            runtime_bytes += count as u64;
+            if read > limit || runtime_bytes > MAX_RUNTIME_BYTES {
                 return Err("Compiler resource grew beyond its size budget".into());
             }
-            if read % (1024 * 1024) == 0 {
-                checkpoint(cancel)?;
-            }
+            checkpoint(cancel)?;
             digest.update(&buffer[..count]);
         }
         let fingerprint = digest

@@ -78,6 +78,7 @@ jobs:
       - run: npm run format:check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: node scripts/build-website.mjs
   desktop:
     runs-on: windows-latest
     steps:
@@ -98,3 +99,8 @@ jobs:
       - run: cargo build -p codeverse --locked
       - run: cargo test --workspace --all-targets --locked -- --include-ignored
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  windows-candidate:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/genesis-verification'
+    needs: [semantic, audit, architecture, core, frontend, desktop]
+    uses: ./.github/workflows/windows-candidate.yml
