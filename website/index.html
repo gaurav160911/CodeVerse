@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore dependencies, trace change impact, and review architecture policy locally with CodeVerse."
+    />
+    <meta name="theme-color" content="#0d1424" />
+    <link rel="icon" href="assets/codeverse.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>CodeVerse — Understand before you change</title>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="CodeVerse home"
+        ><img src="assets/codeverse.svg" alt="" width="35" height="35" />CodeVerse</a
+      >
+      <nav aria-label="Main navigation">
+        <a href="#workflows">Workflows</a><a href="#languages">Languages</a>
+        <a href="#install">Install</a
+        ><a href="https://github.com/gaurav160911/CodeVerse">GitHub ↗</a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="label">Local-first architecture studio</p>
+          <h1 id="hero-title">Understand<br />before you change.</h1>
+          <p class="hero-description">
+            Map an unfamiliar repository, trace what a change can affect, and review the evidence
+            against a Git baseline. Your source stays on your machine.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="demo/"
+              >Try the bundled demo <span aria-hidden="true">↗</span></a
+            >
+            <a class="button" href="#install">Get CodeVerse</a>
+          </div>
+          <p class="hero-note">Open source under MIT · Windows x64 candidate</p>
+        </div>
+        <figure class="hero-shot">
+          <img
+            src="assets/studio-audit.webp"
+            width="1425"
+            height="1242"
+            alt="CodeVerse Studio displaying a structural audit and source from a committed Git baseline"
+            fetchpriority="high"
+          />
+          <figcaption>Structural Change Audit with committed source evidence.</figcaption>
+        </figure>
+      </section>
+
+      <section class="wrap section" id="workflows" aria-labelledby="workflow-title">
+        <p class="label">Workflows</p>
+        <h2 id="workflow-title">Follow the change from import to evidence.</h2>
+        <div class="cards">
+          <article>
+            <span class="card-mark" aria-hidden="true">◇</span>
+            <h3>Explore the architecture</h3>
+            <p>
+              Navigate files and directory clusters, inspect imports, and find circular dependency
+              groups in the source graph.
+            </p>
+          </article>
+          <article>
+            <span class="card-mark" aria-hidden="true">↗</span>
+            <h3>Trace the impact</h3>
+            <p>
+              Seed Impact Radar with changed files and follow direct or transitive import paths.
+              Open the source that explains each path.
+            </p>
+          </article>
+          <article>
+            <span class="card-mark" aria-hidden="true">⇄</span>
+            <h3>Review a Git baseline</h3>
+            <p>
+              Approve a full commit, compare its dependency graph with the working tree, and read
+              current and committed source together.
+            </p>
+          </article>
+          <article>
+            <span class="card-mark" aria-hidden="true">✓</span>
+            <h3>Check architecture rules</h3>
+            <p>
+              Apply your local Guardian policy to dependency boundaries, fanout, prohibited
+              specifiers, and cycle groups.
+            </p>
+          </article>
+          <article>
+            <span class="card-mark" aria-hidden="true">⌘</span>
+            <h3>Inspect symbol evidence</h3>
+            <p>
+              Use the bundled TypeScript compiler to inspect JS/TS declarations, references, and
+              public API change candidates.
+            </p>
+          </article>
+          <article>
+            <span class="card-mark" aria-hidden="true">≋</span>
+            <h3>Export a structural audit</h3>
+            <p>
+              Review policy changes, deleted symbols, compiler and file impact, and candidate tests.
+              Save the evidence as JSON or Markdown.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="wrap section split" id="languages" aria-labelledby="language-title">
+        <div>
+          <p class="label">Language coverage</p>
+          <h2 id="language-title">Know what the graph can verify.</h2>
+          <p>
+            Language adapters resolve supported local imports. Coverage follows the selected files
+            and configuration. Mixed projects keep Python and Rust syntax evidence separate from
+            JS/TS compiler evidence.
+          </p>
+          <a href="https://github.com/gaurav160911/CodeVerse/blob/main/docs/LANGUAGES.md"
+            >Read the supported syntax and limits ↗</a
+          >
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Language</th>
+                <th scope="col">Static imports</th>
+                <th scope="col">Compiler references</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">JavaScript</th>
+                <td>Supported subset</td>
+                <td>Supported subset</td>
+              </tr>
+              <tr>
+                <th scope="row">TypeScript</th>
+                <td>Supported subset</td>
+                <td>Supported subset</td>
+              </tr>
+              <tr>
+                <th scope="row">Python</th>
+                <td>Static module subset</td>
+                <td>Outside scope</td>
+              </tr>
+              <tr>
+                <th scope="row">Rust</th>
+                <td>Conventional Cargo modules</td>
+                <td>Outside scope</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="wrap section split" id="install" aria-labelledby="install-title">
+        <div>
+          <p class="label">Installation</p>
+          <h2 id="install-title">Start with the workflow you need.</h2>
+          <p>
+            The interactive browser demo uses bundled, read-only evidence. The Windows desktop app
+            opens local folders, uses an existing Git installation for comparisons, and saves
+            reports through native dialogs.
+          </p>
+        </div>
+        <div class="install-card">
+          <h3>Windows x64 candidate</h3>
+          <p>
+            Check GitHub Releases for published installers. The build guide provides a source-based
+            option and checksum verification.
+          </p>
+          <div class="actions">
+            <a class="button" href="https://github.com/gaurav160911/CodeVerse/releases"
+              >GitHub Releases ↗</a
+            ><a href="https://github.com/gaurav160911/CodeVerse/blob/main/docs/GENESIS.md"
+              >Build and installation guide ↗</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap section split" aria-labelledby="privacy-title">
+        <div>
+          <p class="label">Local analysis</p>
+          <h2 id="privacy-title">Your repository stays yours.</h2>
+        </div>
+        <div>
+          <p>
+            CodeVerse reads the selected files on your machine. It requires no account, AI service,
+            uploads, or product telemetry. Export only the reports you choose to save and share.
+          </p>
+          <a href="https://github.com/gaurav160911/CodeVerse/blob/main/SECURITY.md"
+            >Review the security boundaries ↗</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="wrap footer">
+      <a class="brand" href="./"
+        ><img src="assets/codeverse.svg" alt="" width="28" height="28" />CodeVerse</a
+      >
+      <nav aria-label="Project links">
+        <a href="https://github.com/gaurav160911/CodeVerse/tree/main/docs">Documentation</a
+        ><a href="https://github.com/gaurav160911/CodeVerse/blob/main/CHANGELOG.md">Release notes</a
+        ><a href="https://github.com/gaurav160911/CodeVerse/blob/main/docs/STATUS.md"
+          >Roadmap and status</a
+        ><a href="https://github.com/gaurav160911/CodeVerse/blob/main/CONTRIBUTING.md"
+          >Contribute</a
+        >
+      </nav>
+    </footer>
+  </body>
+</html>

@@ -1,2 +1,5 @@
+# Keep text formatting consistent on fresh Windows and Linux checkouts.
+* text=auto eol=lf
+
 # Preserve upstream license formatting; its indentation is not project code style.
 semantic/NODE-LICENSE-v25.8.1.txt whitespace=-space-before-tab
