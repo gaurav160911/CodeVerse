@@ -1,5 +1,7 @@
 use super::{validate_commit, LocalGit};
-use crate::{checkpoint, supported, Repository, ScanProgress, EXCLUDED, MAX_FILE_BYTES};
+use crate::{
+    adapters, checkpoint, supported, Language, Repository, ScanProgress, EXCLUDED, MAX_FILE_BYTES,
+};
 use std::{fs, path::Path, sync::atomic::AtomicBool};
 use tempfile::TempDir;
 
@@ -35,6 +37,16 @@ impl LocalGit {
         &self,
         commit: &str,
         cancel: &AtomicBool,
+        progress: impl FnMut(ScanProgress),
+    ) -> Result<GitSnapshot, String> {
+        self.snapshot_scoped(commit, &[], cancel, progress)
+    }
+
+    pub(crate) fn snapshot_scoped(
+        &self,
+        commit: &str,
+        languages: &[Language],
+        cancel: &AtomicBool,
         mut progress: impl FnMut(ScanProgress),
     ) -> Result<GitSnapshot, String> {
         validate_commit(commit)?;
@@ -47,6 +59,8 @@ impl LocalGit {
         let mut blobs = vec![];
         let mut skipped = 0;
         let mut source_count = 0;
+        let mut excluded_by_language = 0;
+        let mut unsupported = 0;
         let mut data_count = 0;
         for (index, entry) in tree
             .split(|b| *b == 0)
@@ -74,10 +88,19 @@ impl LocalGit {
                 skipped += 1;
                 continue;
             }
-            let source = supported(Path::new(path));
+            let source_language = Language::for_path(Path::new(path));
+            let source = source_language.is_some();
+            if source_language
+                .is_some_and(|language| !languages.is_empty() && !languages.contains(&language))
+            {
+                excluded_by_language += 1;
+                continue;
+            }
+            unsupported +=
+                usize::from(parts[1] == "blob" && adapters::unsupported(Path::new(path)));
             let data = matches!(
                 Path::new(path).file_name().and_then(|s| s.to_str()),
-                Some("tsconfig.json" | "jsconfig.json" | ".gitignore")
+                Some("tsconfig.json" | "jsconfig.json" | "Cargo.toml" | ".gitignore")
             ) || path.ends_with(".json");
             if !source && !data {
                 continue;
@@ -159,10 +182,11 @@ impl LocalGit {
         if cursor != bytes.len() {
             return Err("Unexpected trailing Git object data".into());
         }
-        let mut repository = Repository::scan_with(directory.path(), cancel, |mut p| {
-            p.phase = format!("baseline-{}", p.phase);
-            progress(p);
-        })?;
+        let mut repository =
+            Repository::scan_scoped(directory.path(), languages, cancel, |mut p| {
+                p.phase = format!("baseline-{}", p.phase);
+                progress(p);
+            })?;
         repository.graph.name = self
             .root
             .file_name()
@@ -170,6 +194,8 @@ impl LocalGit {
             .to_string_lossy()
             .into_owned();
         repository.graph.root = format!("git-baseline:{commit}");
+        repository.graph.excluded_by_language = excluded_by_language;
+        repository.graph.unsupported_source_files = unsupported;
         if skipped > 0 {
             repository.graph.warnings.push(format!(
                 "Baseline omitted {skipped} symlink, submodule or oversized data entries"

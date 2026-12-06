@@ -1,16 +1,16 @@
 # CodeVerse
 
-**See beyond the code.** A local-first desktop explorer that maps JavaScript and TypeScript static imports.
+CodeVerse is a local-first desktop explorer for JavaScript, TypeScript, Python, and Rust repositories.
 
-CodeVerse helps you navigate an unfamiliar codebase, review structural changes and check architectural intent. **v0.6.0 — Semantic Intelligence** adds pinned local compiler evidence, symbol impact and candidate public API differences. Architecture Guardian applies custom rules through the same Rust engine in the desktop app and headless CI. Change Intelligence adds reviewed Git baselines, dependency/cycle differences and deleted-file evidence. Built with Tauri 2, Rust, React, and TypeScript, it requires no account, telemetry, upload, or AI service.
+CodeVerse maps dependencies, explains downstream impact, and checks architecture policy against reviewed Git snapshots. Tauri and Rust run the analysis locally. React renders source, graphs, and evidence. Accounts, uploads, telemetry, and AI services are unnecessary.
 
-![CodeVerse Architecture Guardian preview](docs/previews/codeverse-v0.5.0-preview.png)
+![CodeVerse Studio audit and committed source](docs/previews/codeverse-studio-audit.png)
 
 Project reports and earlier interface previews are in [docs](docs/README.md). The historical reports describe their respective checkpoints; the current stability record documents the completed Windows Guardian checks.
 
 The implementation sequence is tracked in [the roadmap record](docs/IMPLEMENTATION.md). Read the [semantic runtime, evidence and limitations](docs/SEMANTICS.md) before using compiler analysis. The earlier [stability record](docs/STABILITY.md) retains [measured benchmarks](docs/benchmarks/README.md).
 
-The source also includes an experimental [headless Change Auditor](docs/AUDIT-PREVIEW.md), a tested engine/CLI slice for the next milestone. Its desktop workbench and the later language adapters remain pending.
+The [Structural Change Audit](docs/AUDIT.md) traces file and compiler-backed impact, including deleted baseline evidence. The [language matrix](docs/LANGUAGES.md) describes supported static resolution and the separate JS/TS compiler scope. [Studio and Windows installation](docs/GENESIS.md) cover keyboard navigation, local preferences, packaging, and release validation.
 
 See [current implementation status](docs/STATUS.md) for completed checkpoints, verification and remaining roadmap work.
 
@@ -35,7 +35,7 @@ See [current implementation status](docs/STATUS.md) for completed checkpoints, v
 
 ## Quick start
 
-Install Node.js **22.12+**, npm, and current stable Rust. Windows requires MSVC C++ build tools, the Windows SDK, and WebView2. Consult [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for platform setup.
+For a Windows candidate package and its verification status, see [Studio and Windows installation](docs/GENESIS.md). For a source checkout, install Node.js **22.12+**, npm, and current stable Rust. Windows requires MSVC C++ build tools, the Windows SDK, and WebView2. Consult [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for platform setup.
 
 From this project directory:
 
@@ -124,7 +124,7 @@ cargo run --locked -p codeverse-core --bin codeverse-check -- /path/to/repo --ba
 
 Exit codes are **0** for evaluated policy with no errors (advisory warnings may remain), **1** for rule errors, and **2** for incomplete coverage or invalid configuration/operation. Operational/configuration errors emit an `invalid` JSON envelope even when Markdown was requested. A known rule error takes precedence over incomplete coverage, but coverage remains visible. The checked-in GitHub Actions architecture job applies the repository's own rules. It is configured for future pushes/PRs; no remote workflow run or publication is claimed.
 
-Scan warnings, unacknowledged unresolved imports and missing required baselines prevent a clean pass. `allowUnresolved` explicitly acknowledges known unsupported asset imports; it is not automatic suppression. Known external modules remain outside internal-dependency checks. Passing means the configured rules passed over the analyzed static JS/TS graph, not complete architectural correctness, execution safety or a successful project test suite.
+Scan warnings, unacknowledged unresolved imports and missing required baselines prevent a clean pass. `allowUnresolved` explicitly acknowledges known unsupported asset imports; it is not automatic suppression. Known external modules remain outside internal-dependency checks. Passing means the configured rules passed over the covered static dependency graph, not complete architectural correctness, execution safety or a successful project test suite.
 
 Limits: 64 KiB configuration, 1–64 rules, 16 globs per scope, 32 unresolved acknowledgements, 256 bytes/glob, 500 bytes/description, 1,000 retained findings and 40 related cycle files/finding. All matches are counted even when displayed findings truncate. Invalid patterns, incompatible rule fields and root escapes fail visibly. No custom scripts, live policy editor, automatic fixes, suppression comments, hosted PR posting or semantic compiler rules are implemented.
 
@@ -179,7 +179,7 @@ Alias resolution implements a bounded subset of [TypeScript paths](https://www.t
 
 CommonJS `require`, TypeScript import-equals, and dynamic `import()` are not analyzed. Symbol graphs cover named function/class declarations, named class methods, function-valued variables, local named calls, direct named/default imports, construction, and simple inheritance. Namespace imports, re-export binding chains, anonymous functions, dynamic dispatch, overload/type resolution, and lexical shadowing are not fully resolved; relationships are **syntactic candidates**, not confirmed runtime calls. Top-level calls without an enclosing declaration are omitted. Symbol relationships may be partial when budgets are reached.
 
-Circular diagnostics report strongly connected groups, including self-imports. A group can contain many individual cycles; type-only imports participate. Impact is potential file-level reachability and includes type-only imports. Watching uses native events followed by a full rescan, not incremental parsing; generated/hidden/dependency events are filtered, but OS watcher coverage and resource usage remain platform-dependent. Cancellation is cooperative between bounded units and does not interrupt an in-flight filesystem call or parser operation. There is no global scan deadline, dead-code detection, persistent cache, or release installer. Change Intelligence reads a reviewed local Git commit, not hosted pull-request history.
+Circular diagnostics report strongly connected groups, including self-imports. A group can contain many individual cycles; type-only imports participate. Impact is potential file-level reachability and includes type-only imports. Watching uses native events followed by a full rescan, not incremental parsing; generated/hidden/dependency events are filtered, but OS watcher coverage and resource usage remain platform-dependent. Cancellation is cooperative between bounded units and does not interrupt an in-flight filesystem call or parser operation. The scan has file and traversal budgets. Analysis is recomputed on refresh. Change Intelligence reads a reviewed local Git commit, not hosted pull-request history.
 
 The graph is a snapshot; previews read current source and compare its SHA-256 fingerprint with the scanned content. A changed preview offers a rescan; previews are not continuously polled. Evidence line numbers belong to the scanned snapshot and may move after edits. Rescan or enable watching after changes. Impact Radar's manually selected change sets do not compare Git revisions or choose actual tests to execute; Change Intelligence provides a separate reviewed Git comparison with deleted-file evidence. Neither performs semantic/type checking. At most 64 representative import locations per source/specifier are retained, with total occurrences and truncation recorded. Reports contain at most 250 affected files and 40 evidence steps per path, with explicit truncation. Project scripts and configuration are never executed. See [DESIGN.md](DESIGN.md) for security boundaries and remaining filesystem race risks. Exports write only to the chosen destination.
 
@@ -194,7 +194,7 @@ tests/e2e/             Chromium workflow tests
 .github/workflows/     Continuous integration
 ```
 
-The core uses Tree-sitter JS/TS grammars, `ignore`, Serde, and JSON5 parsing for config comments/trailing commas. The shell adds Tauri, `rfd`, and `notify`; the UI uses React Flow, Lucide icons, and Prism tokenization. Both lockfiles are included. Plain CSS and a token-based source viewer keep the interface independent of a heavyweight editor.
+The core uses pinned Tree-sitter JS/TS, Python, and Rust grammars, `ignore`, Serde, and JSON5 parsing for config comments/trailing commas. The shell adds Tauri, `rfd`, and `notify`; the UI uses React Flow, Lucide icons, and Prism tokenization. Both lockfiles are included. Plain CSS and a token-based source viewer keep the interface independent of a heavyweight editor.
 
 ## Next milestones
 

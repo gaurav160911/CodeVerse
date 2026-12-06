@@ -1,9 +1,11 @@
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-javascript';
 import 'prismjs/components/prism-jsx';
 import 'prismjs/components/prism-typescript';
 import 'prismjs/components/prism-tsx';
+import 'prismjs/components/prism-python';
+import 'prismjs/components/prism-rust';
 
 export function SourcePreview({
   file,
@@ -14,9 +16,12 @@ export function SourcePreview({
   content: string;
   jumpLine?: number | null;
 }) {
+  const preview = useRef<HTMLPreElement>(null);
   useEffect(() => {
     if (jumpLine)
-      document.getElementById(`source-line-${jumpLine}`)?.scrollIntoView?.({ block: 'nearest' });
+      preview.current
+        ?.querySelector(`[data-source-line="${jumpLine}"]`)
+        ?.scrollIntoView?.({ block: 'nearest' });
   }, [file, content, jumpLine]);
   const large = content.length > 65_536 || content.split('\n').length > 2_000;
   const lines = useMemo(() => {
@@ -24,13 +29,17 @@ export function SourcePreview({
     const extension = file.split('.').pop();
     const grammar =
       Prism.languages[
-        extension === 'tsx'
-          ? 'tsx'
-          : extension === 'jsx'
-            ? 'jsx'
-            : ['ts', 'mts', 'cts'].includes(extension ?? '')
-              ? 'typescript'
-              : 'javascript'
+        extension === 'py'
+          ? 'python'
+          : extension === 'rs'
+            ? 'rust'
+            : extension === 'tsx'
+              ? 'tsx'
+              : extension === 'jsx'
+                ? 'jsx'
+                : ['ts', 'mts', 'cts'].includes(extension ?? '')
+                  ? 'typescript'
+                  : 'javascript'
       ];
     const output: ReactNode[][] = [[]];
     let key = 0;
@@ -66,12 +75,12 @@ export function SourcePreview({
           Large file: plain-text preview to keep navigation responsive.
         </p>
       )}
-      <pre aria-label={`Source of ${file}`} className="source-code">
+      <pre ref={preview} aria-label={`Source of ${file}`} className="source-code">
         <code>
           {lines.map((line, index) => (
             <span
               className={`code-line ${jumpLine === index + 1 ? 'evidence-line' : ''}`}
-              id={`source-line-${index + 1}`}
+              data-source-line={index + 1}
               key={index}
             >
               <span className="line-number" aria-hidden="true">

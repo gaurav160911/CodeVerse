@@ -191,3 +191,76 @@ test('Architecture Guardian uses real rule findings, opens evidence and exports 
   await page.screenshot({ path: 'tests/artifacts/architecture-guardian.png', fullPage: true });
   expect(errors).toEqual([]);
 });
+
+test('Structural Change Audit exposes policy approval, deleted source, and a safe report', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Explore an example/ }).click();
+  await page.getByRole('button', { name: 'Structural Change Audit', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Run approved audit' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Review policy', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Policy fingerprints' })).toContainText(
+    /Current policy SHA-256/,
+  );
+  await page.getByRole('button', { name: 'Run approved audit' }).click();
+  await expect(page.getByRole('heading', { name: 'Audit failed' })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Kind', exact: true }).selectOption('File change');
+  await page.getByRole('button', { name: 'src/deprecated.ts', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Review source' })).toContainText(
+    'COMMITTED BASELINE',
+  );
+  await expect(page.getByLabel('Source of src/deprecated.ts')).toContainText('Retired module');
+  const wait = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export JSON', exact: true }).click();
+  const file = await wait;
+  expect(file.suggestedFilename()).toBe('codeverse-audit.json');
+  await file.saveAs('tests/artifacts/change-audit.json');
+  await page.screenshot({ path: 'tests/artifacts/studio-audit.png', fullPage: true });
+});
+
+test('Studio keyboard search and layout survive a reload', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Explore an example/ }).click();
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('combobox', { name: /Search commands/ });
+  await expect(search).toBeFocused();
+  await search.fill('formatCount');
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByLabel('Source of src/lib/format.ts').locator('.evidence-line'),
+  ).toContainText('formatCount');
+  await page.getByRole('button', { name: 'Bookmark source', exact: true }).click();
+  await page.getByRole('button', { name: 'Navigate to Settings', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Theme' }).selectOption('light');
+  await page.getByRole('checkbox', { name: 'Show file explorer' }).uncheck();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('button', { name: /Explore an example/ }).click();
+  await expect(page.getByRole('region', { name: 'Repository files' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Navigate to Dashboard', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'src/lib/format.ts', exact: true })).toBeVisible();
+  await page.screenshot({ path: 'tests/artifacts/studio-dashboard-light.png', fullPage: true });
+  await page.getByRole('button', { name: 'Navigate to Settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Reset layout', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: 'Show file explorer' })).toBeChecked();
+});
+
+test('compares committed and current source at the same path', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Explore an example/ }).click();
+  await page.getByRole('button', { name: 'Change Intelligence', exact: true }).click();
+  await page.getByRole('button', { name: 'Review baseline', exact: true }).click();
+  await page.getByRole('button', { name: 'Compare this commit', exact: true }).click();
+  await page.getByRole('button', { name: 'modified src/app.ts', exact: true }).click();
+  await page.getByRole('button', { name: 'Compare source side by side' }).click();
+  const baseline = page.getByRole('region', { name: 'baseline source', exact: true });
+  const current = page.getByRole('region', { name: 'current source', exact: true });
+  await expect(baseline.getByLabel('Source of src/app.ts')).toContainText("import './deprecated'");
+  await expect(current.getByLabel('Source of src/app.ts')).toContainText(
+    'export async function start',
+  );
+  await expect(current.getByLabel('Source of src/app.ts')).not.toContainText(
+    "import './deprecated'",
+  );
+});

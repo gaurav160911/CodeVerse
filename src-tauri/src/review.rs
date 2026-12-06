@@ -16,13 +16,14 @@ struct Completed {
     id: String,
     baseline: Arc<GitSnapshot>,
     current: Arc<codeverse_core::Repository>,
-    commit: String,
+    candidate: BaselineCandidate,
 }
 #[derive(Clone)]
 pub(super) struct BaselineContext {
     pub snapshot: Arc<GitSnapshot>,
     pub commit: String,
     pub root: String,
+    pub candidate: BaselineCandidate,
 }
 #[derive(Default)]
 pub(super) struct ReviewSession {
@@ -40,8 +41,9 @@ impl ReviewSession {
             .filter(|r| r.id == token)
             .map(|r| BaselineContext {
                 snapshot: r.baseline.clone(),
-                commit: r.commit.clone(),
+                commit: r.candidate.commit.clone(),
                 root: r.current.graph.root.clone(),
+                candidate: r.candidate.clone(),
             }))
     }
     pub(super) fn clear(&self) -> Result<(), String> {
@@ -152,7 +154,7 @@ pub async fn compare_baseline(
         id: lease.id.clone(),
         baseline: Arc::new(baseline),
         current,
-        commit: response.baseline_commit.commit.clone(),
+        candidate: response.baseline_commit.clone(),
     });
     Ok(response)
 }

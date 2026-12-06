@@ -131,7 +131,7 @@ Guardian does not provide semantic compiler enforcement, automatic fixes, waiver
 Threat model: selected source, import strings, file IDs, and filesystem contents are untrusted. Repositories may contain malicious HTML-like text, oversized files, broken encodings, and symlinks. The app process and operating system are trusted.
 
 - Analysis never executes project scripts, package-manager hooks, Git hooks, or configuration. There is no product upload path, telemetry, shell plugin, or HTTP feature.
-- The frontend cannot provide an arbitrary scanner root. The native picker selects it; rescans reuse the active root.
+- The native picker authorizes scanner roots. A recent path can position the picker, and the user confirms the folder before scanning. Rescans reuse the active root.
 - Preview IDs must exactly match the active manifest. Canonical containment is checked before analysis reads and again before preview reads. Direct symlink entries are skipped.
 - Source is rendered through escaped React text nodes, never as HTML. External dependencies are displayed, not installed or fetched.
 - Tauri capabilities apply to the local main window. CSP restricts scripts to bundled code and connections to IPC, without remote URLs. Inline styles support graph positioning. Fonts and assets are local.
@@ -143,7 +143,7 @@ Residual risks: canonicalization followed by opening a path has a time-of-check/
 
 Rust tests use real files and parser results, including budgets, errors, and preview restrictions. A Unix-only test covers symlink replacement. Vitest checks state behavior and layout; component tests mock graph geometry. Playwright separately checks the real React Flow graph, selection, filtering, focus, keyboard navigation, and zoom. Desktop compilation checks IPC signatures, native resources, and configuration. The native smoke checklist exercises the OS picker.
 
-Exact supported syntax and exclusions are in [README.md](README.md). There is no semantic call-graph guarantee, dead-code claim, persistent cache, or installer. Git integration covers reviewed local commits. Browser sample analysis is generated from the same Rust analyzer and real fixture. Windows is the first native validation target; remote verification is recorded for specific commits in VERIFICATION.md.
+Exact supported syntax and exclusions are in [README.md](README.md). There is no semantic call-graph guarantee, dead-code claim, persistent cache, or runtime execution of project code. Git integration covers reviewed local commits. Browser sample analysis is generated from the same Rust analyzer and real fixture. Windows is the first native validation target; remote verification is recorded for specific commits in VERIFICATION.md.
 
 ### Stability instrumentation
 
@@ -152,6 +152,14 @@ The benchmark is an opt-in Rust example and Node runner, outside shipped applica
 Exact duplicate diagnostic strings are sorted and deduplicated after scanning; distinct warnings remain and continue to prevent clean Guardian coverage. This addresses repeated unsupported config inheritance diagnostics observed in a public sample. Source freshness wording can specify the correct recovery action for Guardian or Change Intelligence. Native development uses the same IPv4 address that Vite binds, avoiding localhost address-family ambiguity.
 
 ## Change history
+
+### 2026-12-06 — Audit, adapters, Studio, and Windows candidate
+
+Audit keeps analysis and evidence ownership in the Rust core and desktop session. The workbench approves a full local commit through Change Intelligence and checks two policy fingerprints again before publishing a result. File and symbol paths appear separately. SHA-256 identifies source, policy, resources, and package assets within their own scope.
+
+Python and Rust use pinned Tree-sitter grammars behind the source adapter interface. Resolution uses the bounded shared manifest and results remain language-specific. Static boundaries and ancestry use normalized source IDs. Only JavaScript and TypeScript go to the pinned compiler. Language codes in CLI reports preserve the rules scope when a team intentionally selects a subset.
+
+Studio uses versioned local preferences for presentation and recent project paths. Source tabs and reports live in memory. The Windows package points compiler analysis at application resources. A release build resolves its resources without using a path to the developer checkout. The package gate records versions and SHA-256 without implying signatures or clean-platform acceptance.
 
 ### 2026-12-05 — Headless change-audit preview
 

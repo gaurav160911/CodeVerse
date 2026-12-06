@@ -20,6 +20,7 @@ interface Props {
   focus: string | null;
   selected: string | null;
   onSelect: (id: string) => void;
+  theme?: 'dark' | 'light';
   options: ViewOptions;
   onDrill: (group: string) => void;
   onExport?: (svg: string) => Promise<void>;
@@ -30,6 +31,7 @@ export function DependencyGraph({
   focus,
   selected,
   onSelect,
+  theme = 'dark',
   options,
   onDrill,
   onExport,
@@ -71,16 +73,21 @@ export function DependencyGraph({
         fitView
         minZoom={0.12}
         maxZoom={2}
-        colorMode="dark"
+        colorMode={theme}
         proOptions={{ hideAttribution: true }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="#283244" />
+        <Background
+          variant={BackgroundVariant.Dots}
+          gap={24}
+          size={1}
+          color={theme === 'dark' ? '#283244' : '#aebfdb'}
+        />
         <Controls showInteractive={false} />
         <MiniMap
           pannable
           zoomable
           nodeColor="#688ac8"
-          maskColor="#080c14bb"
+          maskColor={theme === 'dark' ? '#080c14bb' : '#eaf1facc'}
           style={{ width: 115, height: 80 }}
         />
       </ReactFlow>

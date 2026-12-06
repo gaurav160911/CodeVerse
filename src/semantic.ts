@@ -36,6 +36,7 @@ export interface SemanticReport {
   inputFingerprint?: string;
   status: 'complete' | 'incomplete';
   sourceWarnings?: number;
+  filesOutsideCompilerScope?: number;
   symbols: SemanticSymbol[];
   relations: SemanticRelation[];
   modules: {

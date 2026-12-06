@@ -1,12 +1,21 @@
 use crate::{begin, publish, review::BaselineContext, Session};
-use codeverse_core::{
-    semantic::{api_diff, development_runtime},
-    Graph, Preview, Repository,
-};
+use codeverse_core::{semantic::api_diff, Graph, Preview, Repository};
 use serde::Serialize;
 use serde_json::Value;
 use std::sync::Arc;
 use tauri::{Manager, State};
+
+pub(super) fn runtime(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    let packaged = app
+        .path()
+        .resource_dir()
+        .map_err(|e| e.to_string())?
+        .join("semantic-runtime");
+    if cfg!(debug_assertions) && !packaged.exists() {
+        return Ok(codeverse_core::semantic::development_runtime());
+    }
+    Ok(packaged)
+}
 
 pub(super) struct Snapshot {
     pub(super) id: String,
@@ -76,16 +85,7 @@ pub async fn run_semantics(
         .transpose()?;
     let task_baseline = baseline.clone();
     let cancel = lease.cancel.clone();
-    let packaged = app
-        .path()
-        .resource_dir()
-        .map_err(|e| e.to_string())?
-        .join("semantic-runtime");
-    let runtime = if packaged.join("runtime.json").is_file() {
-        packaged
-    } else {
-        development_runtime()
-    };
+    let runtime = runtime(&app)?;
     let (current, report, before) = tauri::async_runtime::spawn_blocking(move || {
         let current = Repository::scan_with(root, &cancel, |_| {})?;
         let report = current.semantics(&runtime, &cancel)?;

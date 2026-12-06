@@ -125,7 +125,7 @@ export function FileInspector({
                   key={symbol.id}
                   onClick={() =>
                     document
-                      .getElementById(`source-line-${symbol.line}`)
+                      .querySelector(`[data-source-line="${symbol.line}"]`)
                       ?.scrollIntoView({ block: 'nearest' })
                   }
                 >

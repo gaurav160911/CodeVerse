@@ -68,3 +68,41 @@ export function Insights({
     </>
   );
 }
+
+export function LanguageCoverage({ graph }: { graph: RepositoryGraph }) {
+  if (!graph.languages?.length && !graph.unsupportedSourceFiles) return null;
+  return (
+    <details className="language-coverage">
+      <summary>
+        Language coverage · {graph.files.length} analyzed · {graph.unsupportedSourceFiles ?? 0}{' '}
+        detected outside scope
+      </summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Language</th>
+            <th scope="col">Files</th>
+            <th scope="col">Imports</th>
+            <th scope="col">Declarations</th>
+            <th scope="col">Compiler references</th>
+          </tr>
+        </thead>
+        <tbody>
+          {graph.languages?.map((item) => (
+            <tr key={item.language}>
+              <th scope="row">{item.language}</th>
+              <td>{item.files}</td>
+              <td>{item.imports}</td>
+              <td>{item.declarations}</td>
+              <td>{item.references}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        Each language has its own module resolver. Cross-language references require explicit
+        bindings.
+      </p>
+    </details>
+  );
+}

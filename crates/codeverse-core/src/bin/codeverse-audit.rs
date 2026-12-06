@@ -2,16 +2,18 @@ use codeverse_core::{
     audit::{self, Options},
     git::LocalGit,
     semantic::development_runtime,
-    Repository,
+    Language, Repository,
 };
 use serde_json::{json, Value};
 use std::{path::PathBuf, sync::atomic::AtomicBool};
 fn run() -> Result<(Value, String), String> {
     let mut args = std::env::args().skip(1);
-    let root=args.next().ok_or("Usage: codeverse-audit <directory> (--baseline FULL_REVIEWED_COMMIT_ID | --current) [--file-only] [--config relative.json] [--runtime trusted-directory] [--format json|md]")?;
+    let root=args.next().ok_or("Usage: codeverse-audit <directory> (--baseline FULL_REVIEWED_COMMIT_ID | --current) [--file-only] [--value-only] [--languages js,ts,py,rs] [--config relative.json] [--runtime trusted-directory] [--format json|md]")?;
     let mut baseline = None;
     let mut current = false;
     let mut file_only = false;
+    let mut include_type_only = true;
+    let mut languages = vec![];
     let mut config = "codeverse.rules.json".to_string();
     let mut runtime = development_runtime();
     let mut format = "json".to_string();
@@ -23,6 +25,10 @@ fn run() -> Result<(Value, String), String> {
         match flag.as_str() {
             "--current" => current = true,
             "--file-only" => file_only = true,
+            "--value-only" => include_type_only = false,
+            "--languages" => {
+                languages = Language::parse_codes(&args.next().ok_or("Expected language list")?)?
+            }
             "--baseline" => baseline = Some(args.next().ok_or("Expected baseline commit")?),
             "--config" => config = args.next().ok_or("Expected policy path")?,
             "--runtime" => {
@@ -46,26 +52,17 @@ fn run() -> Result<(Value, String), String> {
     let options = Options {
         config: &config,
         runtime: if file_only { None } else { Some(&runtime) },
-        include_type_only: true,
+        include_type_only,
     };
     let report = if let Some(commit) = baseline {
         let git = LocalGit::open(&root, &cancel)?;
         let candidate = git.inspect(&commit, &cancel)?;
-        let review = git.compare(&candidate, &cancel, |_| {})?;
-        let changes = json!({"paths":review.changes.iter().take(1000).collect::<Vec<_>>(),"totalPaths":review.changes.len(),"truncated":review.changes.len()>1000});
-        audit::evaluate(
-            Some(&review.baseline.repository),
-            &review.current,
-            Some(&candidate.commit),
-            &changes,
-            review.warnings.len(),
-            options,
-            &cancel,
-        )?
+        let review = git.compare_scoped(&candidate, &languages, &cancel, |_| {})?;
+        audit::evaluate_review(&review, options, &cancel)?
     } else {
         audit::evaluate(
             None,
-            &Repository::scan(root)?,
+            &Repository::scan_scoped(root, &languages, &cancel, |_| {})?,
             None,
             &json!({"paths":[],"totalPaths":0,"truncated":false}),
             0,
@@ -73,13 +70,7 @@ fn run() -> Result<(Value, String), String> {
             &cancel,
         )?
     };
-    if serde_json::to_vec(&report)
-        .map_err(|e| e.to_string())?
-        .len()
-        > 8 * 1024 * 1024
-    {
-        return Err("Audit report exceeds 8 MiB; reduce analysis scope".into());
-    }
+    audit::validate_report_size(&report)?;
     Ok((report, format))
 }
 fn main() {

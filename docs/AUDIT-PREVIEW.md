@@ -1,4 +1,6 @@
-# Change Auditor headless preview
+# Historical Change Auditor headless preview
+
+The [current audit guide](AUDIT.md) covers the integrated workbench and CLI.
 
 This is a tested engine/CLI slice for the proposed v0.7 milestone, shipped alongside v0.6 source. It is not a completed v0.7 release. The desktop audit workbench, semantic reference blast-radius integration, configurable test path conventions and dedicated remote audit CI acceptance workflow remain pending. v0.8 language adapters have not started. No AI service is required or contacted.
 

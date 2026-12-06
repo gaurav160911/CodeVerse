@@ -17,11 +17,11 @@ pub fn relevant(root: &Path, event: &Event) -> bool {
         let Ok(relative)=path.strip_prefix(root) else {return false;};
         if relative.components().any(|p| {
             let name=p.as_os_str().to_string_lossy();
-            (name.starts_with('.') && !matches!(name.as_ref(),".gitignore"|".ignore")) || matches!(name.as_ref(),"node_modules"|"target"|"dist"|"build"|"coverage"|"vendor")
+            (name.starts_with('.') && !matches!(name.as_ref(),".gitignore"|".ignore")) || matches!(name.as_ref(),"node_modules"|"target"|"dist"|"build"|"coverage"|"vendor"|"__pycache__")
         }) { return false; }
         let name=path.file_name().unwrap_or_default().to_string_lossy();
-        matches!(path.extension().and_then(|s|s.to_str()),Some("ts"|"tsx"|"js"|"jsx"|"mts"|"cts"|"mjs"|"cjs"))
-            || name==".gitignore" || name==".ignore" || (name.ends_with(".json") && (name.starts_with("tsconfig") || name.starts_with("jsconfig")))
+        matches!(path.extension().and_then(|s|s.to_str()),Some("ts"|"tsx"|"js"|"jsx"|"mts"|"cts"|"mjs"|"cjs"|"py"|"rs"))
+            || matches!(name.as_ref(),"Cargo.toml"|"codeverse.analysis.json"|"codeverse.rules.json") || name==".gitignore" || name==".ignore" || (name.ends_with(".json") && (name.starts_with("tsconfig") || name.starts_with("jsconfig")))
             // Directory rename/removal can change the graph even without a source suffix.
             || path.extension().is_none()
     })
@@ -93,6 +93,10 @@ mod tests {
             "tsconfig.base.json",
             ".gitignore",
             "src/new-directory",
+            "src/worker.py",
+            "src/lib.rs",
+            "Cargo.toml",
+            "codeverse.analysis.json",
         ] {
             assert!(relevant(
                 root,

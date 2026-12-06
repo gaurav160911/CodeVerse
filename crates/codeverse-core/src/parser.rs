@@ -5,6 +5,7 @@ pub struct ParsedImports {
     pub specifiers: Vec<ParsedImport>,
     pub has_errors: bool,
     pub analysis: crate::symbols::Analysis,
+    pub warnings: Vec<String>,
 }
 
 pub struct ParsedImport {
@@ -104,6 +105,7 @@ pub fn imports(path: &Path, text: &str, file: &str) -> Result<ParsedImports, Str
         specifiers: found.into_values().collect(),
         has_errors: tree.root_node().has_error(),
         analysis: crate::symbols::analyze(tree.root_node(), text, file),
+        warnings: vec![],
     })
 }
 

@@ -6,6 +6,7 @@ import './styles.css';
 import './v02.css';
 import './radar.css';
 import './review.css';
+import './studio.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -28,7 +28,7 @@ export function useRepository(client: RepositoryClient) {
   const mounted = useRef(true);
 
   const open = useCallback(
-    async (rescan = false, preserve = false) => {
+    async (rescan = false, preserve = false, recentRoot?: string) => {
       if (active.current) return;
       const id = crypto.randomUUID();
       active.current = id;
@@ -43,7 +43,11 @@ export function useRepository(client: RepositoryClient) {
       });
       try {
         await ready.current;
-        const next = rescan ? await client.rescan(id) : await client.open(id);
+        const next = rescan
+          ? await client.rescan(id)
+          : recentRoot
+            ? await client.open(id, recentRoot)
+            : await client.open(id);
         if (next && mounted.current) {
           setGraph(next);
           setDemo(false);

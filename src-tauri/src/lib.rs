@@ -1,3 +1,4 @@
+mod audit;
 mod guardian;
 mod review;
 mod semantic;
@@ -21,6 +22,7 @@ struct Session {
     review: review::ReviewSession,
     guardian: Mutex<Option<guardian::Snapshot>>,
     semantic: Mutex<Option<semantic::Snapshot>>,
+    audit: Mutex<Option<audit::Snapshot>>,
 }
 
 struct ScanLease {
@@ -60,6 +62,7 @@ fn publish(session: &Session, lease: &ScanLease, repository: Repository) -> Resu
         return Err("Scan cancelled".into());
     }
     session.review.clear()?;
+    *session.audit.lock().map_err(|_| "Audit lock unavailable")? = None;
     *session
         .semantic
         .lock()
@@ -140,14 +143,20 @@ async fn analyze(
 #[tauri::command]
 async fn open_repository(
     request_id: String,
+    recent_root: Option<String>,
     session: State<'_, Session>,
     app: tauri::AppHandle,
 ) -> Result<Option<Graph>, String> {
     let lease = begin(&session, request_id)?;
-    let folder = rfd::AsyncFileDialog::new()
-        .set_title("Choose a repository to explore")
-        .pick_folder()
-        .await;
+    let mut picker = rfd::AsyncFileDialog::new().set_title("Choose a repository to explore");
+    // A remembered location seeds the picker. The operating-system confirmation still authorizes the scan.
+    if let Some(root) = recent_root
+        .map(std::path::PathBuf::from)
+        .filter(|path| path.is_absolute() && path.is_dir())
+    {
+        picker = picker.set_directory(root);
+    }
+    let folder = picker.pick_folder().await;
     match folder {
         Some(folder) => analyze(folder.path().to_owned(), session, app, lease)
             .await
@@ -322,7 +331,10 @@ pub fn run() {
             guardian::run_guardian,
             guardian::read_guardian_source,
             semantic::run_semantics,
-            semantic::read_semantic_source
+            semantic::read_semantic_source,
+            audit::inspect_audit_policy,
+            audit::run_audit,
+            audit::read_audit_source
         ])
         .run(tauri::generate_context!())
         .expect("Unable to run CodeVerse");

@@ -1,12 +1,29 @@
 # Changelog
 
-## Unreleased — Change Auditor headless preview
+## 1.0.0 — Genesis candidate
+
+- Add Windows x64 EXE/MSI packaging with an offline WebView2 installer, pinned Node and TypeScript resources, runtime integrity checks, package checksums, and a candidate CI workflow.
+- Record platform, signing, and install validation separately from local build results.
+
+## 0.9.0 — Studio
+
+- Add a project dashboard, navigation rail, keyboard search, source tabs, bookmarks, side-by-side source comparison, light and dark themes, and resizable/collapsible panels.
+- Persist the theme, layout, bookmarks, and recent folder shortcuts locally. A recent folder seeds the native picker, which still asks the user to confirm.
+
+## 0.8.0 — Language adapters
+
+- Add manifest-based Python and Rust module analysis, syntactic declarations, exact-line preview, and per-language coverage across desktop and headless workflows.
+- Add explicit language scope to Guardian and audit commands. JS/TS retains its pinned compiler; Python and Rust compiler relationships remain outside the scope.
+
+## 0.7.0 — Structural Change Audit
 
 - Add a deterministic codeverse-audit engine/CLI that combines current/baseline file changes, dependency/cycle deltas, snapshot-specific impact evidence, test-path candidates, Guardian finding deltas and compiler public API candidates.
 - Preserve current/reviewed policy identities and evaluate reviewed policy on current source; changed or unavailable baseline policy cannot silently pass.
 - Add explicit current-only/file-only scopes, complete/error/incomplete exit contracts, bounded JSON/Markdown, error precedence under finding truncation, and real Git/index preservation tests.
 
-This is a v0.7 implementation slice, not a completed v0.7 release. The desktop workbench, complete semantic-reference impact consolidation, native audit verification and dedicated remote audit acceptance remain pending. v0.8 adapters have not started. See docs/AUDIT-PREVIEW.md.
+- Add the desktop audit workbench with reviewed policy fingerprints, separate current and committed source, filters, pagination, cancellation, and exports. Include a real Git fixture and dedicated audit contract checks in CI.
+
+See [implementation status](docs/STATUS.md) for verification and release gates.
 
 ## 0.6.0 — Semantic Intelligence
 

@@ -22,6 +22,14 @@ export interface Dependency {
   occurrences?: number;
   evidenceTruncated?: boolean;
 }
+export type SupportLevel = 'verified' | 'preview' | 'unsupported';
+export interface LanguageCoverage {
+  language: string;
+  files: number;
+  imports: SupportLevel;
+  declarations: SupportLevel;
+  references: SupportLevel;
+}
 export interface RepositoryGraph {
   name: string;
   root: string;
@@ -29,6 +37,8 @@ export interface RepositoryGraph {
   dependencies: Dependency[];
   warnings: string[];
   cycles: { id: string; files: string[] }[];
+  languages?: LanguageCoverage[];
+  unsupportedSourceFiles?: number;
   symbols: CodeSymbol[];
   symbolRelations: SymbolRelation[];
   snapshotId?: string;
@@ -65,7 +75,7 @@ export type ClientEvent =
   | { type: 'changed'; payload: { root: string; error: string | null } };
 export interface RepositoryClient {
   isDesktop: boolean;
-  open(requestId?: string): Promise<RepositoryGraph | null>;
+  open(requestId?: string, recentRoot?: string): Promise<RepositoryGraph | null>;
   rescan(requestId?: string): Promise<RepositoryGraph>;
   preview(id: string): Promise<string>;
   previewInfo?(id: string): Promise<CheckedPreview>;
@@ -89,6 +99,13 @@ export interface RepositoryClient {
   ): Promise<import('./semantic').SemanticRun>;
   semanticSource?: RepositoryClient['reviewSource'];
   saveSemanticReport?(content: string, format: 'md' | 'json'): Promise<boolean>;
+  inspectAuditPolicy?(baselineToken?: string): Promise<import('./audit').AuditPolicy>;
+  runAudit?(
+    requestId: string,
+    scope: import('./audit').AuditScope,
+  ): Promise<import('./audit').AuditRun>;
+  auditSource?: RepositoryClient['reviewSource'];
+  saveAuditReport?(content: string, format: 'md' | 'json'): Promise<boolean>;
   reviewSource?(
     reviewId: string,
     side: 'baseline' | 'current',

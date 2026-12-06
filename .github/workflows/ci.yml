@@ -17,7 +17,20 @@ jobs:
       - run: npm run semantic:prepare
       - run: npm run test:semantic
       - run: cargo test -p codeverse-core --test semantic --locked -- --include-ignored
-      - run: cargo test -p codeverse-core --test audit --locked -- --include-ignored
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 25.8.1
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+      - run: npm run semantic:prepare
+      - name: Check audit pass, fail, incomplete, and snapshot evidence
+        run: cargo test -p codeverse-core --test audit --locked -- --include-ignored
   architecture:
     runs-on: ubuntu-latest
     steps:
@@ -25,7 +38,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Enforce architecture policy
-        run: cargo run --locked -p codeverse-core --bin codeverse-check -- . --format json
+        run: cargo run --locked -p codeverse-core --bin codeverse-check -- . --languages js,ts --format json
   core:
     strategy:
       matrix:
@@ -50,6 +63,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run verify:versions
       - run: npm run check
       - run: npm run format:check
       - run: npx playwright install --with-deps chromium

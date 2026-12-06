@@ -1,0 +1,92 @@
+.audit-panel {
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.audit-header,
+.audit-actions,
+.audit-working {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.audit-header {
+  justify-content: space-between;
+}
+.audit-panel h2,
+.audit-panel h3 {
+  margin: 0.3rem 0;
+}
+.audit-panel p {
+  margin: 0.4rem 0;
+}
+.audit-scope,
+.audit-filters {
+  display: flex;
+  gap: 0.7rem 1rem;
+  flex-wrap: wrap;
+  align-items: end;
+  margin: 0.85rem 0;
+}
+.audit-scope {
+  padding: 0.7rem;
+  border: 1px solid var(--stroke, #454963);
+}
+.audit-scope label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.audit-filters label {
+  display: grid;
+  gap: 0.25rem;
+}
+.audit-panel :is(input[type='search'], select) {
+  max-width: 100%;
+  color: inherit;
+  background: var(--panel, #171829);
+  border: 1px solid var(--stroke, #454963);
+  border-radius: 0.35rem;
+  padding: 0.4rem;
+}
+.audit-hash,
+.audit-approval dd {
+  font-family: monospace;
+}
+.audit-approval,
+.audit-result {
+  border-top: 1px solid var(--stroke, #454963);
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+}
+.audit-approval dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 1rem;
+}
+.audit-approval dd {
+  margin: 0;
+}
+.audit-evidence.has-source {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.audit-rows {
+  margin: 0.7rem 0;
+  padding: 0;
+  list-style: none;
+}
+.audit-rows > li {
+  border-bottom: 1px solid var(--stroke, #454963);
+  padding: 0.6rem 0;
+}
+.audit-evidence .review-source {
+  align-self: start;
+}
+@media (max-width: 720px) {
+  .audit-evidence.has-source,
+  .audit-approval dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

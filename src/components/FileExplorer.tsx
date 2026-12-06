@@ -50,9 +50,13 @@ export function FileExplorer({
             <span className={`file-type ${file.language}`}>
               {file.language === 'tsx' || file.language === 'jsx'
                 ? '✦'
-                : file.language.includes('ts')
-                  ? 'TS'
-                  : 'JS'}
+                : file.language === 'py'
+                  ? 'PY'
+                  : file.language === 'rs'
+                    ? 'RS'
+                    : file.language.includes('ts')
+                      ? 'TS'
+                      : 'JS'}
             </span>
             <span>{file.id.replace(/^src\//, '')}</span>
             <ChevronRight size={12} />
@@ -64,7 +68,6 @@ export function FileExplorer({
       </div>
       <div className="file-footer">
         <CircleDot size={12} /> {demo ? 'Sample project' : 'Read-only snapshot'}
-        <span>JS / TS</span>
       </div>
     </section>
   );

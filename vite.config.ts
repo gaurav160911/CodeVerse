@@ -4,6 +4,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   clearScreen: false,
+  build: {
+    rollupOptions: {
+      output: { manualChunks: { graph: ['@xyflow/react'], source: ['prismjs'] } },
+    },
+  },
   server: { watch: { ignored: ['**/src-tauri/**', '**/crates/**', '**/target/**'] } },
   test: {
     environment: 'jsdom',

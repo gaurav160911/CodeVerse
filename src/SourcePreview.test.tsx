@@ -12,7 +12,7 @@ describe('source highlighting', () => {
     expect(container.querySelector('.syntax-keyword')).toBeTruthy();
     expect(container.querySelector('.syntax-tag')).toBeTruthy();
     expect(screen.getByRole('code')).toHaveTextContent('hello');
-    expect(container.querySelector('#source-line-2')).toBeTruthy();
+    expect(container.querySelector('[data-source-line="2"]')).toBeTruthy();
   });
   it('keeps HTML-like source inert and avoids highlighting large inputs', () => {
     const { container } = render(

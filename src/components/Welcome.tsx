@@ -26,12 +26,9 @@ export function Welcome({
         <span className="orbit-dot two" />
         <span className="orbit-dot three" />
       </div>
-      <span className="pill">YOUR NEXT PERSPECTIVE</span>
-      <h2>Meet the shape of your code.</h2>
+      <h2>Open a project or explore the bundled example</h2>
       <p>
-        Open a JavaScript or TypeScript project to turn its
-        <br />
-        static imports into a map you can explore.
+        Open a JavaScript, TypeScript, Python, or Rust project to explore its static dependencies.
       </p>
       <div className="welcome-actions">
         <button className="primary" disabled={busy || !isDesktop} onClick={onOpen}>

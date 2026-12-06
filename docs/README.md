@@ -1,6 +1,6 @@
 # Project reports and previews
 
-These files document CodeVerse's development through v0.5.0. The source and tests at the repository root are the current implementation; earlier reports and previews are historical snapshots.
+See [Studio's audit preview](previews/codeverse-studio-audit.png), [the light dashboard](previews/codeverse-studio-dashboard.png), [the current implementation status](STATUS.md), [Structural Change Audit](AUDIT.md), [language adapters](LANGUAGES.md), and [Studio and Windows packaging](GENESIS.md). Earlier reports and screenshots below describe their own checkpoints.
 
 | Version | Report                                                         | Preview                                          |
 | ------- | -------------------------------------------------------------- | ------------------------------------------------ |

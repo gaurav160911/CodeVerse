@@ -1,5 +1,5 @@
 use super::{BaselineCandidate, GitChange, GitSnapshot, LocalGit};
-use crate::{Graph, Repository, ScanProgress};
+use crate::{Graph, Language, Repository, ScanProgress};
 use serde::Serialize;
 use std::sync::atomic::AtomicBool;
 
@@ -38,6 +38,16 @@ impl LocalGit {
         &self,
         candidate: &BaselineCandidate,
         cancel: &AtomicBool,
+        progress: impl FnMut(ScanProgress),
+    ) -> Result<GitReview, String> {
+        self.compare_scoped(candidate, &[], cancel, progress)
+    }
+
+    pub fn compare_scoped(
+        &self,
+        candidate: &BaselineCandidate,
+        languages: &[Language],
+        cancel: &AtomicBool,
         mut progress: impl FnMut(ScanProgress),
     ) -> Result<GitReview, String> {
         let head = self.inspect("HEAD", cancel)?.commit;
@@ -45,8 +55,8 @@ impl LocalGit {
             return Err("HEAD changed after baseline review; review the baseline again".into());
         }
         let before_changes = self.changes(&candidate.commit, cancel)?;
-        let baseline = self.snapshot(&candidate.commit, cancel, &mut progress)?;
-        let current = self.current(cancel, &mut progress)?;
+        let baseline = self.snapshot_scoped(&candidate.commit, languages, cancel, &mut progress)?;
+        let current = Repository::scan_scoped(&self.root, languages, cancel, &mut progress)?;
         let changes = self.changes(&candidate.commit, cancel)?;
         if self.inspect("HEAD", cancel)?.commit != head {
             return Err("HEAD changed during comparison; compare again".into());

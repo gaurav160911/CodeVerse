@@ -23,8 +23,11 @@ async function saveLocalReport(
 
 export const client: RepositoryClient = {
   isDesktop: isTauri(),
-  open: (requestId = crypto.randomUUID()) =>
-    invoke<RepositoryGraph | null>('open_repository', { requestId }),
+  open: (requestId = crypto.randomUUID(), recentRoot) =>
+    invoke<RepositoryGraph | null>('open_repository', {
+      requestId,
+      recentRoot: recentRoot ?? null,
+    }),
   rescan: (requestId = crypto.randomUUID()) =>
     invoke<RepositoryGraph>('rescan_repository', { requestId }),
   preview: (id) => invoke<string>('read_file', { id }),
@@ -38,6 +41,11 @@ export const client: RepositoryClient = {
   semanticSource: (reviewId, side, id) =>
     invoke('read_semantic_source', { runId: reviewId, side, id }),
   saveSemanticReport: (content, format) => saveLocalReport(content, format, 'semantic'),
+  inspectAuditPolicy: (baselineToken) =>
+    invoke('inspect_audit_policy', { baselineToken: baselineToken ?? null }),
+  runAudit: (requestId, scope) => invoke('run_audit', { requestId, scope }),
+  auditSource: (runId, side, id) => invoke('read_audit_source', { runId, side, id }),
+  saveAuditReport: (content, format) => saveLocalReport(content, format, 'audit'),
   inspectBaseline: (revision, requestId) => invoke('inspect_baseline', { revision, requestId }),
   compareBaseline: (commit, requestId) => invoke('compare_baseline', { commit, requestId }),
   reviewSource: (reviewId, side, id) => invoke('read_review_source', { reviewId, side, id }),

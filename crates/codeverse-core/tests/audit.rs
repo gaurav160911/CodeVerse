@@ -412,3 +412,57 @@ fn cli_validates_scope_and_emits_real_pass_fail_incomplete_contracts() {
     assert_eq!(invalid.1["status"], "invalid");
     assert_eq!(run(&["--current", "--current"]).0, 2);
 }
+
+#[test]
+#[ignore = "Requires prepared pinned offline semantic runtime"]
+fn compiler_trace_keeps_deleted_baseline_evidence_and_candidates() {
+    let old = repo(
+        &[("lib.ts", "export function removed() { return 1; }"),
+          ("tests/use.test.ts", "import { removed } from '../lib';\nexport function testUse() { return removed(); }")],
+        POLICY,
+    );
+    let new = repo(
+        &[(
+            "tests/use.test.ts",
+            "export function testUse() { return 2; }",
+        )],
+        POLICY,
+    );
+    let baseline = Repository::scan(old.path()).unwrap();
+    let current = Repository::scan(new.path()).unwrap();
+    let result = audit::evaluate(
+        Some(&baseline),
+        &current,
+        None,
+        &json!({}),
+        0,
+        Options {
+            config: "codeverse.rules.json",
+            runtime: Some(&codeverse_core::semantic::development_runtime()),
+            include_type_only: true,
+        },
+        &AtomicBool::new(false),
+    )
+    .unwrap();
+    let deleted = &result["semantic"]["symbolImpact"]["deleted"];
+    assert_eq!(deleted["snapshotId"], baseline.graph.snapshot_id);
+    let rows = deleted["rows"].as_array().unwrap();
+    assert!(
+        rows.iter().any(|row| row["file"] == "tests/use.test.ts"
+            && row["path"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|link| link["line"] == 2
+                    && link["targetSymbol"] == "removed"
+                    && link["confidence"] == "compiler-resolved")),
+        "No deleted-call evidence: {deleted}"
+    );
+    assert!(result["testCandidates"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|row| row["file"] == "tests/use.test.ts"
+            && row["snapshot"] == "baseline-deleted"
+            && row["executed"] == false));
+}

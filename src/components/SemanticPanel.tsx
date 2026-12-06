@@ -198,7 +198,7 @@ export function SemanticPanel({
           <div className="guardian-result">
             <h3>
               {report.status === 'complete'
-                ? 'Declared semantic scope analyzed'
+                ? 'Declared JS/TS compiler scope analyzed'
                 : 'Semantic coverage incomplete'}
             </h3>
             <p>
@@ -207,6 +207,11 @@ export function SemanticPanel({
               unresolved modules · {report.coverage.unresolvedRelations} unresolved relationships ·{' '}
               {report.sourceWarnings ?? 0} scan warnings
             </p>
+            {!!report.filesOutsideCompilerScope && (
+              <p>
+                {report.filesOutsideCompilerScope} source files outside JS/TS compiler coverage.
+              </p>
+            )}
             <p>
               Snapshot {report.snapshotId.slice(0, 16)} · config{' '}
               {report.configFingerprint.slice(0, 16)}

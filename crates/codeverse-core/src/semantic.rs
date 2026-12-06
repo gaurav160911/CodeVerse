@@ -3,7 +3,8 @@ use crate::{checkpoint, content_hash, git::process::run_as, read_bounded, Reposi
 use serde_json::{json, Value};
 use std::{
     collections::{BTreeMap, BTreeSet},
-    fs,
+    fs::{self, File},
+    io::Read,
     path::{Path, PathBuf},
     process::Command,
     sync::atomic::AtomicBool,
@@ -13,6 +14,111 @@ pub fn development_runtime() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../semantic-runtime")
 }
 
+fn verify_runtime(runtime: &Path, cancel: &AtomicBool) -> Result<&'static str, String> {
+    use sha2::{Digest, Sha256};
+    const UNAVAILABLE: &str = "Offline compiler resources are missing or unreadable. Use a complete CodeVerse package or regenerate the development runtime.";
+    let manifest = read_bounded(&runtime.join("runtime.json")).map_err(|_| UNAVAILABLE)?;
+    let metadata: Value =
+        serde_json::from_str(&manifest).map_err(|_| "Invalid compiler runtime manifest")?;
+    let platform = match std::env::consts::OS {
+        "macos" => "darwin",
+        "windows" => "win32",
+        os => os,
+    };
+    let arch = match std::env::consts::ARCH {
+        "x86_64" => "x64",
+        "aarch64" => "arm64",
+        "x86" => "ia32",
+        arch => arch,
+    };
+    let executable = if cfg!(windows) { "node.exe" } else { "node" };
+    if metadata["schemaVersion"] != 2
+        || metadata["typescript"] != "5.9.3"
+        || metadata["node"] != "25.8.1"
+        || metadata["architecture"] != arch
+        || metadata["platform"] != platform
+        || metadata["runtime"] != executable
+    {
+        return Err("Unsupported offline compiler runtime version or platform".into());
+    }
+    let hashes = metadata["hashes"]
+        .as_object()
+        .ok_or("Missing compiler integrity manifest")?;
+    for name in [
+        executable,
+        "worker.cjs",
+        "typescript.cjs",
+        "lib/lib.d.ts",
+        "NODE-LICENSE.txt",
+        "TYPESCRIPT-LICENSE.txt",
+    ] {
+        if !hashes.contains_key(name) {
+            return Err("Incomplete compiler integrity manifest".into());
+        }
+    }
+    if hashes.len() > 180 {
+        return Err("Compiler resource count exceeds its budget".into());
+    }
+    for (name, expected) in hashes {
+        checkpoint(cancel)?;
+        let valid_library = name.strip_prefix("lib/").is_some_and(|file| {
+            file.starts_with("lib")
+                && file.ends_with(".d.ts")
+                && file
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_'))
+        });
+        if !valid_library
+            && ![
+                executable,
+                "worker.cjs",
+                "typescript.cjs",
+                "NODE-LICENSE.txt",
+                "TYPESCRIPT-LICENSE.txt",
+            ]
+            .contains(&name.as_str())
+        {
+            return Err("Invalid compiler resource path".into());
+        }
+        let path = runtime.join(name);
+        let canonical = path.canonicalize().map_err(|_| UNAVAILABLE)?;
+        let mut file = File::open(&canonical).map_err(|_| UNAVAILABLE)?;
+        if !canonical.starts_with(runtime)
+            || !file
+                .metadata()
+                .is_ok_and(|meta| meta.is_file() && meta.len() <= 120 * 1_048_576)
+        {
+            return Err("Invalid compiler resource location or size".into());
+        }
+        let mut digest = Sha256::new();
+        let mut buffer = [0u8; 64 * 1024];
+        let mut read = 0;
+        loop {
+            let count = file.read(&mut buffer).map_err(|_| UNAVAILABLE)?;
+            if count == 0 {
+                break;
+            }
+            read += count;
+            if read > 120 * 1_048_576 {
+                return Err("Compiler resource grew beyond its size budget".into());
+            }
+            if read % (1024 * 1024) == 0 {
+                checkpoint(cancel)?;
+            }
+            digest.update(&buffer[..count]);
+        }
+        let fingerprint = digest
+            .finalize()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>();
+        if expected.as_str() != Some(&fingerprint) {
+            return Err("Offline compiler resource failed its integrity check".into());
+        }
+    }
+    Ok(executable)
+}
+
 impl Repository {
     pub fn semantic_input(&self, cancel: &AtomicBool) -> Result<Value, String> {
         let mut files = Vec::new();
@@ -20,6 +126,11 @@ impl Repository {
         let mut pending = BTreeSet::new();
         for file in &self.graph.files {
             checkpoint(cancel)?;
+            if !crate::adapters::Language::for_path(Path::new(&file.id))
+                .is_some_and(crate::adapters::Language::has_compiler)
+            {
+                continue;
+            }
             let preview = self.preview_checked(&file.id)?;
             if preview.changed_since_scan {
                 return Err(
@@ -96,35 +207,28 @@ impl Repository {
 
     pub fn semantics(&self, runtime: &Path, cancel: &AtomicBool) -> Result<Value, String> {
         let input = self.semantic_input(cancel)?;
-        let runtime=runtime.canonicalize().map_err(|_|"Offline semantic runtime unavailable; prepare it with npm run semantic:prepare. File graph remains available.")?;
-        let metadata: Value = serde_json::from_slice(
-            &fs::read(runtime.join("runtime.json")).map_err(|e| e.to_string())?,
-        )
-        .map_err(|e| e.to_string())?;
-        if metadata["typescript"] != "5.9.3" || metadata["node"] != "25.8.1" {
-            return Err("Unsupported compiler runtime".into());
-        }
-        let executable = if cfg!(windows) { "node.exe" } else { "node" };
-        for name in [executable, "worker.cjs", "typescript.cjs"] {
-            checkpoint(cancel)?;
-            let bytes = fs::read(runtime.join(name)).map_err(|e| e.to_string())?;
-            use sha2::{Digest, Sha256};
-            let digest = Sha256::digest(&bytes)
-                .iter()
-                .map(|b| format!("{b:02x}"))
-                .collect::<String>();
-            if metadata["hashes"][name] != digest {
-                return Err("Semantic runtime integrity mismatch; prepare it again".into());
-            }
-        }
+        let runtime = runtime.canonicalize().map_err(|_| {
+            "Offline compiler resources are unavailable. File analysis remains available."
+        })?;
+        let executable = verify_runtime(&runtime, cancel)?;
         // Node's module loader does not accept Windows verbatim path prefixes.
         let display = runtime.to_string_lossy();
-        let loader_runtime = PathBuf::from(display.strip_prefix(r"\\?\").unwrap_or(&display));
+        let loader_runtime = match display.strip_prefix(r"\\?\UNC\") {
+            Some(unc) => PathBuf::from(format!(r"\\{unc}")),
+            None => PathBuf::from(display.strip_prefix(r"\\?\").unwrap_or(&display)),
+        };
         let mut command = Command::new(runtime.join(executable));
+        for (name, _) in std::env::vars_os() {
+            if name
+                .to_string_lossy()
+                .to_ascii_uppercase()
+                .starts_with("NODE_")
+            {
+                command.env_remove(name);
+            }
+        }
         command
             .current_dir(&runtime)
-            .env_remove("NODE_OPTIONS")
-            .env_remove("NODE_PATH")
             .arg("--permission")
             .arg(format!("--allow-fs-read={}", loader_runtime.display()))
             .arg("--max-old-space-size=256")
@@ -143,7 +247,12 @@ impl Repository {
         {
             return Err("Invalid semantic worker response".into());
         }
-        let ids: BTreeSet<_> = self.graph.files.iter().map(|f| f.id.as_str()).collect();
+        let ids: BTreeSet<_> = input["files"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|file| file["id"].as_str())
+            .collect();
         for (key, cap) in [
             ("symbols", 10000),
             ("relations", 50000),
@@ -166,6 +275,16 @@ impl Repository {
             }
         }
         result["sourceWarnings"] = json!(self.graph.warnings.len());
+        result["languageCoverage"] = json!(self.graph.languages);
+        result["filesOutsideCompilerScope"] = json!(self
+            .graph
+            .files
+            .iter()
+            .filter(
+                |file| !crate::adapters::Language::for_path(Path::new(&file.id))
+                    .is_some_and(crate::adapters::Language::has_compiler)
+            )
+            .count());
         if !self.graph.warnings.is_empty() {
             result["status"] = json!("incomplete");
         }

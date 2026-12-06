@@ -1,5 +1,7 @@
 //! Read-only repository analysis. No project code or configuration is executed.
+mod adapters;
 mod aliases;
+pub use adapters::{Language, LanguageCoverage};
 pub mod audit;
 pub mod git;
 pub mod guardian;
@@ -35,6 +37,7 @@ const EXCLUDED: &[&str] = &[
     "coverage",
     ".next",
     "vendor",
+    "__pycache__",
 ];
 
 #[derive(Debug, Clone, Serialize)]
@@ -90,6 +93,10 @@ pub struct Graph {
     pub symbols: Vec<Symbol>,
     pub symbol_relations: Vec<SymbolRelation>,
     pub snapshot_id: String,
+    pub languages: Vec<LanguageCoverage>,
+    pub unsupported_source_files: usize,
+    pub excluded_by_language: usize,
+    pub selected_languages: Vec<&'static str>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -133,10 +140,7 @@ pub struct Repository {
 }
 
 fn supported(path: &Path) -> bool {
-    matches!(
-        path.extension().and_then(|s| s.to_str()),
-        Some("js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts")
-    )
+    adapters::Language::for_path(path).is_some()
 }
 
 fn read_bounded(path: &Path) -> Result<String, String> {
@@ -161,6 +165,15 @@ impl Repository {
 
     pub fn scan_with(
         root: impl AsRef<Path>,
+        cancel: &AtomicBool,
+        progress: impl FnMut(ScanProgress),
+    ) -> Result<Self, String> {
+        Self::scan_scoped(root, &[], cancel, progress)
+    }
+
+    pub fn scan_scoped(
+        root: impl AsRef<Path>,
+        languages: &[Language],
         cancel: &AtomicBool,
         mut progress: impl FnMut(ScanProgress),
     ) -> Result<Self, String> {
@@ -192,6 +205,10 @@ impl Repository {
             symbols: vec![],
             symbol_relations: vec![],
             snapshot_id: String::new(),
+            languages: vec![],
+            unsupported_source_files: 0,
+            excluded_by_language: 0,
+            selected_languages: languages.iter().map(|language| language.code()).collect(),
         };
         let mut paths = Vec::new();
         let walker = WalkBuilder::new(&root)
@@ -227,7 +244,15 @@ impl Repository {
                     continue;
                 }
             };
-            if !entry.file_type().is_some_and(|t| t.is_file()) || !supported(entry.path()) {
+            if !entry.file_type().is_some_and(|t| t.is_file()) {
+                continue;
+            }
+            let Some(language) = Language::for_path(entry.path()) else {
+                graph.unsupported_source_files += usize::from(adapters::unsupported(entry.path()));
+                continue;
+            };
+            if !languages.is_empty() && !languages.contains(&language) {
+                graph.excluded_by_language += 1;
                 continue;
             }
             if paths.len() >= MAX_FILES {
@@ -281,7 +306,9 @@ impl Repository {
                 total: file_count,
                 current_file: Some(id.clone()),
             });
-            let mut parsed = parser::imports(&path, &content, &id)?;
+            let language = adapters::Language::for_path(&path).expect("Supported source");
+            let mut parsed = language.analyze(&path, &content, &id)?;
+            graph.warnings.extend(parsed.warnings);
             checkpoint(cancel)?;
             if parsed.has_errors {
                 graph.warnings.push(format!(
@@ -321,23 +348,22 @@ impl Repository {
             current_file: None,
         });
         checkpoint(cancel)?;
-        let aliases = aliases::Aliases::discover(&root, &allowed, &mut graph.warnings);
+        graph.languages = adapters::coverage(&graph.files);
+        let resolver = adapters::Resolver::new(
+            &root,
+            &allowed,
+            &imports,
+            &analyses,
+            &mut graph.warnings,
+            cancel,
+        )?;
         for (source, parsed_import) in imports {
-            let specifier = parsed_import.specifier;
             checkpoint(cancel)?;
-            let alias = aliases.resolve(&root, &source, &specifier, &allowed);
-            let target = resolver::resolve(&source, &specifier, &allowed).or(alias.target);
-            let kind = if target.is_some() {
-                DependencyKind::Internal
-            } else if alias.matched
-                || specifier.starts_with('.')
-                || specifier.starts_with('/')
-                || specifier.starts_with('#')
-            {
-                DependencyKind::Unresolved
-            } else {
-                DependencyKind::External
-            };
+            let (target, kind) = resolver.resolve(&source, &parsed_import);
+            if source.ends_with(".rs") && target.as_deref() == Some(&source) {
+                continue;
+            }
+            let specifier = parsed_import.specifier;
             graph.dependencies.push(Dependency {
                 source,
                 target,

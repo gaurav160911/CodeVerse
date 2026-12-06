@@ -1,4 +1,5 @@
 //! Deterministic structural audit. Does not execute tests or infer change authorship.
+mod symbols;
 use crate::{
     checkpoint, content_hash,
     guardian::{Finding, Ruleset},
@@ -70,12 +71,13 @@ pub fn impact(
     for edges in reverse.values_mut() {
         edges.sort_by_key(|e| (&e.source, &e.specifier));
     }
-    let walk = |value_only: bool| -> BTreeMap<String, &Dependency> {
+    let walk = |value_only: bool| -> Result<BTreeMap<String, &Dependency>, String> {
         let mut seen = roots.clone();
         let mut queue: Vec<_> = roots.iter().cloned().collect();
         let mut parents = BTreeMap::new();
         let mut i = 0;
         while i < queue.len() {
+            checkpoint(cancel)?;
             for edge in reverse.get(queue[i].as_str()).into_iter().flatten() {
                 if (!value_only || !edge.type_only) && seen.insert(edge.source.clone()) {
                     parents.insert(edge.source.clone(), *edge);
@@ -84,10 +86,10 @@ pub fn impact(
             }
             i += 1;
         }
-        parents
+        Ok(parents)
     };
-    let all = walk(false);
-    let values = walk(true);
+    let all = walk(false)?;
+    let values = walk(true)?;
     let mut rows = Vec::new();
     for file in all.keys().take(250) {
         checkpoint(cancel)?;
@@ -124,6 +126,46 @@ pub struct Options<'a> {
     pub include_type_only: bool,
 }
 
+pub fn policy_fingerprint(repository: &Repository, path: &str) -> Result<String, String> {
+    Ruleset::read(&repository.root, path).map(|rules| rules.fingerprint)
+}
+
+pub fn current_policy_fingerprint(root: &Path, path: &str) -> Result<String, String> {
+    Ruleset::read(root, path).map(|rules| rules.fingerprint)
+}
+
+pub fn evaluate_review(
+    review: &crate::git::GitReview,
+    options: Options<'_>,
+    cancel: &AtomicBool,
+) -> Result<Value, String> {
+    let changes = json!({
+        "paths": review.changes.iter().take(1000).collect::<Vec<_>>(),
+        "totalPaths": review.changes.len(),
+        "truncated": review.changes.len() > 1000,
+    });
+    evaluate(
+        Some(&review.baseline.repository),
+        &review.current,
+        Some(&review.candidate.commit),
+        &changes,
+        review.warnings.len(),
+        options,
+        cancel,
+    )
+}
+
+pub fn validate_report_size(report: &Value) -> Result<(), String> {
+    if serde_json::to_vec_pretty(report)
+        .map_err(|e| e.to_string())?
+        .len()
+        > 8 * 1024 * 1024
+    {
+        return Err("Audit report exceeds 8 MiB; reduce analysis scope".into());
+    }
+    Ok(())
+}
+
 /// `runtime: None` is an explicit file-only scope; unavailable requested semantics
 /// produces incomplete coverage, never an implicit clean downgrade.
 pub fn evaluate(
@@ -145,13 +187,8 @@ pub fn evaluate(
     let baseline_rules = before.and_then(|b| Ruleset::read(&b.root, options.config).ok());
     let after_policy = current_rules.evaluate(&current.graph, before.map(|b| &b.graph), cancel)?;
     let old_policy = before
-        .map(|b| {
-            baseline_rules.as_ref().unwrap_or(&current_rules).evaluate(
-                &b.graph,
-                Some(&b.graph),
-                cancel,
-            )
-        })
+        .zip(baseline_rules.as_ref())
+        .map(|(b, rules)| rules.evaluate(&b.graph, Some(&b.graph), cancel))
         .transpose()?;
     // A weakened current policy cannot silently erase the reviewed policy's failures.
     let reviewed_policy_on_current = baseline_rules
@@ -168,15 +205,17 @@ pub fn evaluate(
         .collect();
     let mut findings = Vec::new();
     let mut blocking = BTreeSet::new();
-    let mut current_ids = BTreeSet::new();
+    let mut current_ids = BTreeMap::new();
     for finding in &after_policy.findings {
         let id = identity(finding);
-        current_ids.insert(id.clone());
+        current_ids.insert(id.clone(), finding.severity);
         let previous = prior.remove(&id);
         let state = if finding.related_files_truncated {
             "unclassified"
         } else if before.is_none() {
             "current"
+        } else if baseline_rules.is_none() {
+            "unclassified"
         } else if previous.is_some() {
             "existing"
         } else {
@@ -196,7 +235,7 @@ pub fn evaluate(
             if finding.severity == crate::guardian::Severity::Error {
                 blocking.insert(id.clone());
             }
-            if !current_ids.contains(&id) {
+            if current_ids.get(&id) != Some(&finding.severity) {
                 findings.push(json!({"id":id,"state":"review-policy","snapshot":"current","policy":"baseline","finding":finding}));
             }
         }
@@ -296,19 +335,85 @@ pub fn evaluate(
         }
     }
     let mut semantic_incomplete = false;
+    let mut semantic_tests_truncated = false;
     let semantic = if let Some(runtime) = options.runtime {
         let current_semantic = current.semantics(runtime, cancel);
         let baseline_semantic = before.map(|b| b.semantics(runtime, cancel)).transpose();
         match (current_semantic, baseline_semantic) {
             (Ok(after), Ok(before)) => {
+                let outside_compiler =
+                    |report: &Value| report["filesOutsideCompilerScope"].as_u64().unwrap_or(0);
                 semantic_incomplete = after["status"] != "complete"
-                    || before.as_ref().is_some_and(|r| r["status"] != "complete");
-                json!({"status":if semantic_incomplete{"incomplete"}else{"complete"},"currentSnapshotId":after["snapshotId"],"baselineSnapshotId":before.as_ref().map(|r|r["snapshotId"].clone()),"currentCoverage":after["coverage"],"baselineCoverage":before.as_ref().map(|r|r["coverage"].clone()),"apiDiff":before.as_ref().map(|b|api_diff(b,&after))})
+                    || outside_compiler(&after) > 0
+                    || before
+                        .as_ref()
+                        .is_some_and(|r| r["status"] != "complete" || outside_compiler(r) > 0);
+                let api = before.as_ref().map(|b| api_diff(b, &after));
+                let export_seeds = |side: &str| -> BTreeSet<&str> {
+                    api.as_ref()
+                        .and_then(|value| value["changes"].as_array())
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|row| row[side]["target"].as_str())
+                        .collect()
+                };
+                let current_symbols = symbols::impact(
+                    &after,
+                    &seeds,
+                    &export_seeds("after"),
+                    options.include_type_only,
+                    cancel,
+                )?;
+                let before_symbols = before
+                    .as_ref()
+                    .map(|b| {
+                        symbols::impact(
+                            b,
+                            &seeds,
+                            &export_seeds("before"),
+                            options.include_type_only,
+                            cancel,
+                        )
+                    })
+                    .transpose()?;
+                let deleted_symbols = before
+                    .as_ref()
+                    .map(|b| {
+                        let removed = api
+                            .as_ref()
+                            .and_then(|value| value["changes"].as_array())
+                            .into_iter()
+                            .flatten()
+                            .filter(|row| row["kind"] == "removed")
+                            .filter_map(|row| row["before"]["target"].as_str())
+                            .collect();
+                        symbols::impact(b, &deleted, &removed, options.include_type_only, cancel)
+                    })
+                    .transpose()?;
+                for (side, data) in [
+                    ("current", Some(&current_symbols)),
+                    ("baseline", before_symbols.as_ref()),
+                    ("baseline-deleted", deleted_symbols.as_ref()),
+                ] {
+                    if let Some(data) = data {
+                        semantic_tests_truncated |= data["candidateTestsTruncated"] == true;
+                        for file in data["candidateTests"].as_array().into_iter().flatten() {
+                            let identity = (
+                                side.to_string(),
+                                file.as_str().unwrap_or_default().to_string(),
+                            );
+                            tests.entry(identity).and_modify(|entry| {
+                                entry["reason"] = json!("Static import path and compiler reference to changed code");
+                            }).or_insert_with(|| json!({"file":file,"snapshot":side,"reason":"Compiler reference to changed code","executed":false}));
+                        }
+                    }
+                }
+                json!({"status":if semantic_incomplete{"incomplete"}else{"complete"},"currentSnapshotId":after["snapshotId"],"baselineSnapshotId":before.as_ref().map(|r|r["snapshotId"].clone()),"currentCoverage":after["coverage"],"currentFilesOutsideCompilerScope":outside_compiler(&after),"baselineFilesOutsideCompilerScope":before.as_ref().map(outside_compiler),"baselineCoverage":before.as_ref().map(|r|r["coverage"].clone()),"apiDiff":api,"symbolImpact":{"current":current_symbols,"baseline":before_symbols,"deleted":deleted_symbols},"fileFallback":semantic_incomplete})
             }
             _ => {
                 checkpoint(cancel)?;
                 semantic_incomplete = true;
-                json!({"status":"unavailable","reason":"Requested compiler evidence could not be completed. File evidence remains available."})
+                json!({"status":"unavailable","fileFallback":true,"reason":"Requested compiler evidence could not be completed. File evidence remains available."})
             }
         }
     } else {
@@ -329,6 +434,7 @@ pub fn evaluate(
         || !after_policy.coverage.unevaluated_rules.is_empty()
         || semantic_incomplete
         || review_warnings > 0
+        || before.is_some_and(|snapshot| !snapshot.graph.warnings.is_empty())
         || after_policy.status == "incomplete"
         || old_policy
             .as_ref()
@@ -350,7 +456,7 @@ pub fn evaluate(
     };
     checkpoint(cancel)?;
     Ok(
-        json!({"schemaVersion":1,"report":"CodeVerse Structural Change Audit","status":status,"exitCode":if status=="failed"{1}else if status=="incomplete"{2}else{0},"mode":if before.is_some(){"reviewed-baseline"}else{"current-snapshot"},"baselineCommit":commit,"baselineSnapshotId":before.map(|b|&b.graph.snapshot_id),"currentSnapshotId":current.graph.snapshot_id,"blockingFindings":blocking.len(),"currentPolicyErrors":after_policy.error_count,"reviewedPolicyErrors":reviewed_policy_on_current.as_ref().map(|r|r.error_count),"blockingFindingsTruncated":after_policy.findings_truncated||reviewed_policy_on_current.as_ref().is_some_and(|r|r.findings_truncated),"policy":{"currentFingerprint":current_rules.fingerprint,"baselineFingerprint":baseline_rules.as_ref().map(|r|&r.fingerprint),"changed":policy_changed,"reviewRequired":policy_changed,"baselineAvailable":baseline_rules.is_some(),"currentRules":after_policy.rules,"baselineRules":old_policy.as_ref().map(|r|&r.rules),"currentAcknowledgements":after_policy.allow_unresolved,"baselineAcknowledgements":old_policy.as_ref().map(|r|&r.allow_unresolved)},"findings":findings,"totalFindings":total_findings,"findingsTruncated":findings_truncated,"changes":{"files":changed.iter().take(250).collect::<Vec<_>>(),"totalFiles":changed.len(),"filesTruncated":changed.len()>250,"addedDependencies":added_edges.iter().take(250).collect::<Vec<_>>(),"totalAddedDependencies":added_edges.len(),"removedDependencies":removed_edges.iter().take(250).collect::<Vec<_>>(),"totalRemovedDependencies":removed_edges.len(),"newCycleGroups":added_cycles.iter().take(250).collect::<Vec<_>>(),"totalNewCycleGroups":added_cycles.len(),"removedCycleGroups":removed_cycles.iter().take(250).collect::<Vec<_>>(),"totalRemovedCycleGroups":removed_cycles.len()},"impact":{"current":current_impact,"baseline":baseline_impact,"deleted":deleted_impact},"testCandidates":tests.values().take(250).collect::<Vec<_>>(),"totalTestCandidatesRetained":tests.len(),"testCandidatesIncomplete":current_impact["candidateTestsTruncated"]==true||baseline_impact.as_ref().is_some_and(|v|v["candidateTestsTruncated"]==true)||deleted_impact.as_ref().is_some_and(|v|v["candidateTestsTruncated"]==true),"testsExecuted":false,"gitChanges":git_changes,"semantic":semantic,"coverage":{"current":after_policy.coverage,"baseline":old_policy.as_ref().map(|r|&r.coverage),"reviewWarnings":review_warnings,"incomplete":incomplete,"relatedEvidenceTruncated":related_truncated,"semanticRequired":options.runtime.is_some()},"limitations":["Static structural evidence is not a prediction of runtime failures or test success.","Test files are path/import candidates; no project tests or scripts execute.","Report paths are relative, but names/specifiers/signatures may still be sensitive.","Git renames are additions/deletions. Source snapshots are bounded and non-atomic.","Current and baseline policies are retained separately; changed policy prevents a silent clean pass.","Semantic impact expansion beyond public API differences remains an integration milestone."]}),
+        json!({"schemaVersion":1,"report":"CodeVerse Structural Change Audit","status":status,"exitCode":if status=="failed"{1}else if status=="incomplete"{2}else{0},"mode":if before.is_some(){"reviewed-baseline"}else{"current-snapshot"},"baselineCommit":commit,"baselineSnapshotId":before.map(|b|&b.graph.snapshot_id),"currentSnapshotId":current.graph.snapshot_id,"blockingFindings":blocking.len(),"currentPolicyErrors":after_policy.error_count,"reviewedPolicyErrors":reviewed_policy_on_current.as_ref().map(|r|r.error_count),"blockingFindingsTruncated":after_policy.findings_truncated||reviewed_policy_on_current.as_ref().is_some_and(|r|r.findings_truncated),"policy":{"currentFingerprint":current_rules.fingerprint,"baselineFingerprint":baseline_rules.as_ref().map(|r|&r.fingerprint),"changed":policy_changed,"reviewRequired":policy_changed,"baselineAvailable":baseline_rules.is_some(),"currentRules":after_policy.rules,"baselineRules":old_policy.as_ref().map(|r|&r.rules),"currentAcknowledgements":after_policy.allow_unresolved,"baselineAcknowledgements":old_policy.as_ref().map(|r|&r.allow_unresolved)},"findings":findings,"totalFindings":total_findings,"findingsTruncated":findings_truncated,"changes":{"files":changed.iter().take(250).collect::<Vec<_>>(),"totalFiles":changed.len(),"filesTruncated":changed.len()>250,"addedDependencies":added_edges.iter().take(250).collect::<Vec<_>>(),"totalAddedDependencies":added_edges.len(),"removedDependencies":removed_edges.iter().take(250).collect::<Vec<_>>(),"totalRemovedDependencies":removed_edges.len(),"newCycleGroups":added_cycles.iter().take(250).collect::<Vec<_>>(),"totalNewCycleGroups":added_cycles.len(),"removedCycleGroups":removed_cycles.iter().take(250).collect::<Vec<_>>(),"totalRemovedCycleGroups":removed_cycles.len()},"impact":{"current":current_impact,"baseline":baseline_impact,"deleted":deleted_impact},"testCandidates":tests.values().take(250).collect::<Vec<_>>(),"totalTestCandidatesRetained":tests.len(),"testCandidatesIncomplete":tests.len()>250||semantic_tests_truncated||current_impact["candidateTestsTruncated"]==true||baseline_impact.as_ref().is_some_and(|v|v["candidateTestsTruncated"]==true)||deleted_impact.as_ref().is_some_and(|v|v["candidateTestsTruncated"]==true),"testsExecuted":false,"gitChanges":git_changes,"semantic":semantic,"coverage":{"current":after_policy.coverage,"baseline":old_policy.as_ref().map(|r|&r.coverage),"reviewWarnings":review_warnings,"incomplete":incomplete,"relatedEvidenceTruncated":related_truncated,"semanticRequired":options.runtime.is_some()},"limitations":["Static structural evidence is not a prediction of runtime failures or test success.","Test files are path/import candidates; no project tests or scripts execute.","Report paths are relative, but names/specifiers/signatures may still be sensitive.","Git renames are additions/deletions. Source snapshots are bounded and non-atomic.","Current and baseline policies are retained separately; changed policy prevents a silent clean pass.","Symbol impact uses compiler-backed references and calls. File impact remains available independently."]}),
     )
 }
 

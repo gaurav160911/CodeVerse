@@ -20,6 +20,11 @@ export function ChangeReview({
     [source, setSource] = useState<ReviewSourceTarget | null>(null),
     [notice, setNotice] = useState(''),
     [saving, setSaving] = useState(false);
+  const [compareSource, setCompareSource] = useState(false);
+  const sourceOnBoth =
+    source &&
+    review.baseline.files.some((entry) => entry.id === source.file) &&
+    review.current.files.some((entry) => entry.id === source.file);
   const impact =
     side === 'deleted'
       ? diff.deletedImpact
@@ -299,12 +304,54 @@ export function ChangeReview({
         </>
       )}
       {source && (
-        <ReviewSource
-          client={client}
-          reviewId={review.id}
-          target={source}
-          onClose={() => setSource(null)}
-        />
+        <>
+          {sourceOnBoth && (
+            <button
+              className="secondary small compare-source-toggle"
+              aria-pressed={compareSource}
+              onClick={() => setCompareSource(!compareSource)}
+            >
+              Compare source side by side
+            </button>
+          )}
+          {compareSource && sourceOnBoth ? (
+            <section aria-label="Side-by-side source comparison">
+              <button
+                className="secondary small"
+                onClick={() => {
+                  setSource(null);
+                  setCompareSource(false);
+                }}
+              >
+                Close source
+              </button>
+              <div className="source-compare">
+                {(['baseline', 'current'] as const).map((side) => (
+                  <ReviewSource
+                    key={side}
+                    client={client}
+                    reviewId={review.id}
+                    target={{
+                      file: source.file,
+                      side,
+                      line: side === source.side ? source.line : undefined,
+                    }}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : (
+            <ReviewSource
+              client={client}
+              reviewId={review.id}
+              target={source}
+              onClose={() => {
+                setSource(null);
+                setCompareSource(false);
+              }}
+            />
+          )}
+        </>
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 {
   "name": "codeverse",
-  "version": "0.6.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -11,6 +11,8 @@
     "semantic:prepare": "node scripts/prepare-semantic.mjs",
     "desktop:semantic": "npm run semantic:prepare && tauri dev --config src-tauri/semantic.conf.json",
     "build:semantic": "npm run semantic:prepare && tauri build --no-bundle --config src-tauri/semantic.conf.json",
+    "package:windows": "node scripts/package-windows.mjs",
+    "verify:versions": "node scripts/verify-versions.mjs",
     "test:semantic": "node --test semantic/worker.test.cjs",
     "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
     "build": "tsc -b && vite build",

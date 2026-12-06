@@ -1,6 +1,10 @@
 # Local verification
 
-## Unreleased — headless audit preview
+## v1.0.0 candidate
+
+See the [current implementation report](docs/STATUS.md) for local results across Audit, language adapters, Studio, and Windows packaging. The checks below retain their historical scope.
+
+## Historical headless audit preview
 
 Eleven additional audit integration tests pass, including the real prepared compiler/API test run explicitly with --include-ignored. The final workspace regression, strict Clippy and formatting checks cover the preview. Total verified functional/fixture tests across this source are 130: 57 core integration tests (including the two prepared-runtime cases), one benchmark fixture test, four desktop tests, 52 Vitest tests, seven Chromium workflows and nine compiler-worker scenarios. The separate Chromium measurement test is additional. Frontend workflows are unchanged by the headless preview and retain their v0.6 verification.
 

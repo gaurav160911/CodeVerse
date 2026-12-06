@@ -17,7 +17,7 @@ export function ReviewSource({
   client: RepositoryClient;
   reviewId: string;
   target: ReviewSourceTarget;
-  onClose: () => void;
+  onClose?: () => void;
   reader?: RepositoryClient['reviewSource'];
   freshnessAction?: string;
 }) {
@@ -40,7 +40,10 @@ export function ReviewSource({
     };
   }, [load, reviewId, target.side, target.file]);
   return (
-    <section className="review-source" aria-label="Review source">
+    <section
+      className="review-source"
+      aria-label={onClose ? 'Review source' : target.side + ' source'}
+    >
       <header>
         <div>
           <span className="eyebrow">
@@ -48,9 +51,11 @@ export function ReviewSource({
           </span>
           <h3>{target.file}</h3>
         </div>
-        <button className="secondary small" onClick={onClose}>
-          Close source
-        </button>
+        {onClose && (
+          <button className="secondary small" onClick={onClose}>
+            Close source
+          </button>
+        )}
       </header>
       {error ? (
         <p role="alert">{error}</p>

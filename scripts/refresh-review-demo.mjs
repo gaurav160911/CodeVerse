@@ -119,6 +119,46 @@ try {
   const report = JSON.parse(checked.stdout);
   report.repository = 'constellation';
   await writeFile(join(project, 'src/demo-guardian.json'), JSON.stringify(report, null, 2) + '\n');
+  const audited = (format) => {
+    const result = spawnSync(
+      'cargo',
+      [
+        'run',
+        '--quiet',
+        '--locked',
+        '-p',
+        'codeverse-core',
+        '--bin',
+        'codeverse-audit',
+        '--',
+        temp,
+        '--baseline',
+        commit,
+        '--file-only',
+        '--format',
+        format,
+      ],
+      { cwd: project, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
+    );
+    if (result.status !== 1)
+      throw new Error(
+        `Expected the demonstration audit to fail: ${result.stderr} ${result.stdout}`,
+      );
+    return result.stdout;
+  };
+  const audit = JSON.parse(audited('json'));
+  await writeFile(
+    join(project, 'src/demo-audit.json'),
+    JSON.stringify(
+      {
+        id: 'bundled-audit',
+        report: audit,
+        markdown: audited('md'),
+      },
+      null,
+      2,
+    ) + '\n',
+  );
   console.log(
     `Generated Guardian example: ${report.errorCount} error / ${report.warningCount} warning from the real Rust checker.`,
   );

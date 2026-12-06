@@ -1,0 +1,275 @@
+{
+  "id": "bundled-audit",
+  "report": {
+    "baselineCommit": "ccc97518cbbdc066b0e6232ca33046f39671c00c",
+    "baselineSnapshotId": "b9d280cee4269682092f99d8f6ff129b7948bf885741bb95f6156c5332aee676",
+    "blockingFindings": 1,
+    "blockingFindingsTruncated": false,
+    "changes": {
+      "addedDependencies": [],
+      "files": [
+        {
+          "file": "src/app.ts",
+          "kind": "modified"
+        },
+        {
+          "file": "src/deprecated.ts",
+          "kind": "removed"
+        }
+      ],
+      "filesTruncated": false,
+      "newCycleGroups": [],
+      "removedCycleGroups": [],
+      "removedDependencies": [
+        {
+          "evidence": [
+            {
+              "column": 1,
+              "endLine": 1,
+              "line": 1,
+              "syntax": "side-effect",
+              "typeOnly": false
+            }
+          ],
+          "evidenceTruncated": false,
+          "kind": "internal",
+          "occurrences": 1,
+          "source": "src/app.ts",
+          "specifier": "./deprecated",
+          "target": "src/deprecated.ts",
+          "typeOnly": false
+        }
+      ],
+      "totalAddedDependencies": 0,
+      "totalFiles": 2,
+      "totalNewCycleGroups": 0,
+      "totalRemovedCycleGroups": 0,
+      "totalRemovedDependencies": 1
+    },
+    "coverage": {
+      "baseline": {
+        "acknowledgedUnresolved": 0,
+        "baselineUnresolved": 0,
+        "baselineWarnings": 0,
+        "files": 8,
+        "internalDependencies": 10,
+        "scanWarnings": 0,
+        "unevaluatedRules": [],
+        "unresolvedImports": 0
+      },
+      "current": {
+        "acknowledgedUnresolved": 0,
+        "baselineUnresolved": 0,
+        "baselineWarnings": 0,
+        "files": 7,
+        "internalDependencies": 9,
+        "scanWarnings": 0,
+        "unevaluatedRules": [],
+        "unresolvedImports": 0
+      },
+      "incomplete": true,
+      "relatedEvidenceTruncated": false,
+      "reviewWarnings": 0,
+      "semanticRequired": false
+    },
+    "currentPolicyErrors": 1,
+    "currentSnapshotId": "12087198e153336cd1e8c654e20481fb132a9f64ade9655bda7ed70617f4f34b",
+    "exitCode": 1,
+    "findings": [
+      {
+        "finding": {
+          "cycleFiles": [],
+          "cycleSize": 0,
+          "file": "src/app.ts",
+          "kind": "forbid-dependency",
+          "line": 3,
+          "message": "src/app.ts imports src/lib/format.ts, which this rule forbids",
+          "relatedFilesTruncated": false,
+          "ruleId": "app-format-boundary",
+          "severity": "error",
+          "specifier": "./lib/format",
+          "target": "src/lib/format.ts"
+        },
+        "id": "477c6dd14a1d3674b8ce53046f39018f83e6264afd97ae80d76a7cb9fb29f30e",
+        "policy": "current",
+        "snapshot": "current",
+        "state": "existing"
+      },
+      {
+        "finding": {
+          "cycleFiles": [],
+          "cycleSize": 0,
+          "file": "src/app.ts",
+          "kind": "max-fanout",
+          "line": null,
+          "message": "src/app.ts imports 3 distinct internal files; limit is 2",
+          "relatedFilesTruncated": false,
+          "ruleId": "small-app-fanout",
+          "severity": "warning",
+          "specifier": null,
+          "target": null
+        },
+        "id": "9e6de51260ddb0218c072c6a9916baf272852bd4ee5d5530e22b8f2137c8a509",
+        "policy": "current",
+        "snapshot": "current",
+        "state": "existing"
+      }
+    ],
+    "findingsTruncated": false,
+    "gitChanges": {
+      "paths": [
+        {
+          "path": "codeverse.rules.json",
+          "status": "?"
+        },
+        {
+          "path": "src/app.ts",
+          "status": "M"
+        },
+        {
+          "path": "src/deprecated.ts",
+          "status": "D"
+        }
+      ],
+      "totalPaths": 3,
+      "truncated": false
+    },
+    "impact": {
+      "baseline": {
+        "candidateTests": [],
+        "candidateTestsTruncated": false,
+        "includeTypeOnly": true,
+        "rows": [],
+        "rowsTruncated": false,
+        "seedCount": 2,
+        "seeds": ["src/app.ts", "src/deprecated.ts"],
+        "seedsTruncated": false,
+        "snapshotId": "b9d280cee4269682092f99d8f6ff129b7948bf885741bb95f6156c5332aee676",
+        "totalAffected": 0,
+        "totalCandidateTests": 0
+      },
+      "current": {
+        "candidateTests": [],
+        "candidateTestsTruncated": false,
+        "includeTypeOnly": true,
+        "rows": [],
+        "rowsTruncated": false,
+        "seedCount": 1,
+        "seeds": ["src/app.ts"],
+        "seedsTruncated": false,
+        "snapshotId": "12087198e153336cd1e8c654e20481fb132a9f64ade9655bda7ed70617f4f34b",
+        "totalAffected": 0,
+        "totalCandidateTests": 0
+      },
+      "deleted": {
+        "candidateTests": [],
+        "candidateTestsTruncated": false,
+        "includeTypeOnly": true,
+        "rows": [
+          {
+            "distance": 1,
+            "file": "src/app.ts",
+            "path": [
+              {
+                "evidenceTruncated": false,
+                "line": 1,
+                "occurrences": 1,
+                "source": "src/app.ts",
+                "specifier": "./deprecated",
+                "target": "src/deprecated.ts",
+                "typeOnly": false
+              }
+            ],
+            "pathTruncated": false,
+            "root": "src/deprecated.ts",
+            "route": "value-imports",
+            "testCandidate": false
+          }
+        ],
+        "rowsTruncated": false,
+        "seedCount": 1,
+        "seeds": ["src/deprecated.ts"],
+        "seedsTruncated": false,
+        "snapshotId": "b9d280cee4269682092f99d8f6ff129b7948bf885741bb95f6156c5332aee676",
+        "totalAffected": 1,
+        "totalCandidateTests": 0
+      }
+    },
+    "limitations": [
+      "Static structural evidence is not a prediction of runtime failures or test success.",
+      "Test files are path/import candidates; no project tests or scripts execute.",
+      "Report paths are relative, but names/specifiers/signatures may still be sensitive.",
+      "Git renames are additions/deletions. Source snapshots are bounded and non-atomic.",
+      "Current and baseline policies are retained separately; changed policy prevents a silent clean pass.",
+      "Symbol impact uses compiler-backed references and calls. File impact remains available independently."
+    ],
+    "mode": "reviewed-baseline",
+    "policy": {
+      "baselineAcknowledgements": [],
+      "baselineAvailable": false,
+      "baselineFingerprint": null,
+      "baselineRules": [
+        {
+          "description": "Demonstration boundary: app should access formatting through its presentation layer.",
+          "from": ["src/app.ts"],
+          "id": "app-format-boundary",
+          "kind": "forbid-dependency",
+          "severity": "error",
+          "to": ["src/lib/format.ts"]
+        },
+        {
+          "id": "no-cycles",
+          "kind": "no-cycles",
+          "severity": "error"
+        },
+        {
+          "from": ["src/app.ts"],
+          "id": "small-app-fanout",
+          "kind": "max-fanout",
+          "max": 2,
+          "severity": "warning"
+        }
+      ],
+      "changed": true,
+      "currentAcknowledgements": [],
+      "currentFingerprint": "08c4938f445ae5c73350ff2c830720e1f0f21f0db0992e3c2fe71e7d1a39ccfc",
+      "currentRules": [
+        {
+          "description": "Demonstration boundary: app should access formatting through its presentation layer.",
+          "from": ["src/app.ts"],
+          "id": "app-format-boundary",
+          "kind": "forbid-dependency",
+          "severity": "error",
+          "to": ["src/lib/format.ts"]
+        },
+        {
+          "id": "no-cycles",
+          "kind": "no-cycles",
+          "severity": "error"
+        },
+        {
+          "from": ["src/app.ts"],
+          "id": "small-app-fanout",
+          "kind": "max-fanout",
+          "max": 2,
+          "severity": "warning"
+        }
+      ],
+      "reviewRequired": true
+    },
+    "report": "CodeVerse Structural Change Audit",
+    "reviewedPolicyErrors": null,
+    "schemaVersion": 1,
+    "semantic": {
+      "reason": "Explicit file-only audit scope",
+      "status": "not-requested"
+    },
+    "status": "failed",
+    "testCandidates": [],
+    "testCandidatesIncomplete": false,
+    "testsExecuted": false,
+    "totalFindings": 2,
+    "totalTestCandidatesRetained": 0
+  },
+  "markdown": "# CodeVerse Structural Change Audit\n\nStatus: failed\n\nSnapshot: 12087198e153336cd1e8c654e20481fb132a9f64ade9655bda7ed70617f4f34b\n\nBaseline: ccc97518cbbdc066b0e6232ca33046f39671c00c\n\nPolicy changed: true\n\nCandidate tests were not executed.\n\n- existing / error: app-format-boundary — src/app.ts:3\n\nsrc/app.ts imports src/lib/format.ts, which this rule forbids\n\n- existing / warning: small-app-fanout — src/app.ts:null\n\nsrc/app.ts imports 3 distinct internal files; limit is 2\n\nRetained findings: 2; total: 2; truncated: false\n\nPolicy fingerprints: baseline  / current 08c4938f445ae5c73350ff2c830720e1f0f21f0db0992e3c2fe71e7d1a39ccfc\n\n## Changed source files\n\n- modified: src/app.ts\n\n- removed: src/deprecated.ts\n\nTotal changed files: 2; list truncated: false\n\n## Impact evidence: current\n\nAffected: 0; retained rows truncated: false\n\n## Impact evidence: baseline\n\nAffected: 0; retained rows truncated: false\n\n## Impact evidence: deleted\n\nAffected: 1; retained rows truncated: false\n\n- src/app.ts (1 imports)\n\n  - src/app.ts:1 imports src/deprecated.ts\n\n## Candidate tests — not executed\n\nSemantic scope: not-requested\n\nIncomplete coverage: true. Markdown retains at most 100 impact rows/view and 40 steps/path; JSON carries full retained totals and truncation metadata.\n"
+}
