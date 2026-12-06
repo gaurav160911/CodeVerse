@@ -1,15 +1,36 @@
-# CodeVerse
+<p align="center">
+  <img src="app-icon.svg" width="88" height="88" alt="" />
+</p>
+<h1 align="center">CodeVerse</h1>
+<p align="center"><strong>Explore a codebase. Trace what a change could affect.</strong></p>
+<p align="center">
+  CodeVerse is an open-source, local-first desktop app for mapping dependencies, reviewing changes against Git, and checking architecture rules against source evidence.
+</p>
+<p align="center">
+  <a href="https://github.com/gaurav160911/CodeVerse/actions/workflows/ci.yml"><img src="https://github.com/gaurav160911/CodeVerse/actions/workflows/ci.yml/badge.svg?branch=main" alt="Main branch verification" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/gaurav160911/CodeVerse" alt="MIT license" /></a>
+</p>
+<p align="center">
+  <a href="#download">Download</a> · <a href="#quick-start">Quick start</a> · <a href="#language-support">Languages</a> · <a href="#architecture">Architecture</a> · <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-**Understand before you change.**
+## Download
 
-CodeVerse is an open-source, local-first studio for software architecture and structural change review. Open a repository, map its dependencies, and follow source evidence from a proposed change to the files and symbols it could affect.
+**Genesis v1.0.0-rc.1** is an unsigned Windows x64 prerelease. Both installers bundle the offline WebView2 installer and the JS/TS analysis runtime. Git is required for Git baseline comparisons.
 
-[![Verify CodeVerse](https://github.com/gaurav160911/CodeVerse/actions/workflows/ci.yml/badge.svg)](https://github.com/gaurav160911/CodeVerse/actions/workflows/ci.yml)
-[![MIT license](https://img.shields.io/github/license/gaurav160911/CodeVerse)](LICENSE)
+| Download                                                 | Use                                                  |
+| -------------------------------------------------------- | ---------------------------------------------------- |
+| **[Windows x64 setup (.exe)][windows-exe]**              | Standard interactive install                         |
+| **[Windows x64 package (.msi)][windows-msi]**            | Windows Installer package for managed deployment     |
+| [SHA256SUMS.txt][checksums] · [Build manifest][manifest] | Verify the download and identify its source revision |
 
-[Get CodeVerse](#install) · [Quick start](#quick-start) · [Language support](#language-support) · [Architecture](#architecture) · [Contribute](CONTRIBUTING.md)
+[Release notes and verification][genesis-release] · [Build from source](docs/GENESIS.md) · [Platform status](docs/STATUS.md)
 
-![CodeVerse Studio showing change-audit evidence and source from a reviewed Git baseline](docs/media/12-committed-audit-evidence.webp)
+## See CodeVerse in action
+
+![CodeVerse Architecture Explorer showing an interactive dependency graph and file details](docs/media/01-architecture-explorer.webp)
+
+[Watch a structural change review](docs/media/structural-review.gif) · [View the Studio gallery](docs/MEDIA.md)
 
 ## What you can do
 
@@ -22,15 +43,7 @@ CodeVerse is an open-source, local-first studio for software architecture and st
 | **Semantic Intelligence**   | Use the bundled TypeScript compiler to inspect JS/TS declarations, references and public API change candidates. Coverage and confidence appear beside the evidence.          |
 | **Structural Change Audit** | Combine a reviewed baseline, policy fingerprints, graph changes, downstream evidence and candidate tests into a local JSON or Markdown report.                               |
 
-Studio adds keyboard navigation, recent folder shortcuts, source tabs, bookmarks, and persistent themes and layout. Press **Ctrl+K** or **⌘K** to search. Browse [more Studio screenshots](docs/MEDIA.md) and the [evaluation guide](docs/EVALUATION.md).
-
-## Install
-
-**Windows x64 is the Genesis candidate target.** The EXE and MSI include the offline WebView2 installer and the pinned JS/TS compiler runtime. The installed application can run without Node.js, npm, Rust, or a development server. Install Git separately if you need baseline comparisons.
-
-- Check [GitHub Releases](https://github.com/gaurav160911/CodeVerse/releases) for published downloads. Use the [candidate builds](https://github.com/gaurav160911/CodeVerse/actions/workflows/windows-candidate.yml) to find any successful installer artifact. GitHub requires sign-in for Actions artifact downloads.
-- Follow the [Windows build, installation, and verification guide](docs/GENESIS.md) when building from source. Verify the matching `SHA256SUMS.txt` before using a package.
-- macOS and Linux remain source compatibility targets. See [current status](docs/STATUS.md) for confirmed CI, native checks, signing, and release gates.
+Studio includes keyboard navigation, recent folders, source tabs, bookmarks, and persistent layout and theme settings. Press **Ctrl+K** or **⌘K** to search. The [evaluation guide](docs/EVALUATION.md) walks through a reproducible review.
 
 ## Quick start
 
@@ -101,3 +114,9 @@ npm run desktop:semantic
 ```
 
 The [contributor guide](CONTRIBUTING.md) lists the complete checks and fixture conventions. See the [roadmap](ROADMAP.md), [changelog](CHANGELOG.md), and [MIT license](LICENSE) for planned work, release history, and terms.
+
+[genesis-release]: https://github.com/gaurav160911/CodeVerse/releases/tag/v1.0.0-rc.1
+[windows-exe]: https://github.com/gaurav160911/CodeVerse/releases/download/v1.0.0-rc.1/CodeVerse_1.0.0_x64-setup.exe
+[windows-msi]: https://github.com/gaurav160911/CodeVerse/releases/download/v1.0.0-rc.1/CodeVerse_1.0.0_x64_en-US.msi
+[checksums]: https://github.com/gaurav160911/CodeVerse/releases/download/v1.0.0-rc.1/SHA256SUMS.txt
+[manifest]: https://github.com/gaurav160911/CodeVerse/releases/download/v1.0.0-rc.1/assets.json
