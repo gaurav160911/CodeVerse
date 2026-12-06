@@ -16,7 +16,7 @@ npm run verify:versions
 npm run package:windows
 ```
 
-The package recipe creates the per-user NSIS setup EXE and WiX MSI under `target/release/bundle`, with `SHA256SUMS.txt` and an asset manifest once the selected packages build. These packages include the offline WebView2 installer and the pinned Node 25.8.1/TypeScript 5.9.3 resources and licenses. Rust, Node, npm, and a local development server are unnecessary for end users. Git comparison uses an existing Git installation outside the selected repository. File exploration and current-only audits can run without Git.
+The default recipe creates the per-user NSIS setup EXE and WiX MSI under `target/release/bundle`, with `SHA256SUMS.txt` and an asset manifest once the selected packages build. Use `npm run package:windows -- --exe-only` or `--msi-only` to produce an individual format. These packages include the offline WebView2 installer and the pinned Node 25.8.1/TypeScript 5.9.3 resources and licenses. Rust, Node, npm, and a local development server are unnecessary for end users. Git comparison uses an existing Git installation outside the selected repository. File exploration and current-only audits can run without Git.
 
 An unsigned candidate can prompt a trust decision on Windows. Use checksums from the same reviewed build to check transferred bytes. No signing, automatic update server, or public publication is configured.
 

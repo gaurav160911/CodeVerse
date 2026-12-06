@@ -1,4 +1,6 @@
-# Roadmap execution record
+# Historical roadmap execution record
+
+The [current implementation report](STATUS.md) covers the completed local feature work and remaining public release gates.
 
 The supplied December 5 implementation plan proposes stability (0.5.1), compiler-backed JS/TS evidence (0.6), a unified deterministic change auditor (0.7), and individually verified language adapters (0.8). Its baseline lacks the initial publication that subsequently happened: commit 8f9e9b0 is on GitHub and its remote workflow passed. The document is a proposed specification, not evidence that these future features exist.
 

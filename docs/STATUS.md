@@ -21,6 +21,8 @@ The public fixture results and their commits are in [Language adapters](LANGUAGE
 
 ## Location and release gates
 
+The installers were built from clean source commit `65c10e4`. Both SHA-256 hashes and byte counts match the asset manifest. Administrative extraction of the final MSI verified all 105 compiler resource hashes. Running the headless audit against the extracted resources passed without Node, npm, or Rust on PATH. The native folder picker and scan were observed in a Windows launch of the candidate payload. Full installation, native workflow export, upgrade, and uninstall coverage await a clean test environment.
+
 The installer outputs are `target/release/bundle/nsis/CodeVerse_1.0.0_x64-setup.exe` and `target/release/bundle/msi/CodeVerse_1.0.0_x64_en-US.msi`. SHA-256 checksums and machine-readable metadata are under `target/release/bundle`. The prepared runtime and generated installer assets stay outside Git. See [Studio and Windows packaging](GENESIS.md).
 
 Public release approval awaits a clean offline VM install/upgrade/uninstall matrix, signing, and an observed CI run on the release source. macOS and Linux native packages and verification remain open. The browser workflow fixtures supplement native smoke checks. External usability sessions, a public landing page and workflow video remain release work.
